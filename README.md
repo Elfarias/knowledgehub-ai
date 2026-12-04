@@ -77,7 +77,7 @@ flowchart TD
 
 | Camada | Tecnologia | Função no Sistema |
 | :--- | :--- | :--- |
-| **Backend & API** | Python 3.12 + FastAPI | API RESTful assíncrona responsável pela orquestração do pipeline RAG. |
+| **Backend & API** | Python 3.11 + FastAPI | API RESTful assíncrona responsável pela orquestração do pipeline RAG. |
 | **Frontend Web** | Streamlit | Interface interativa de chat com painel de métricas e suporte a $Top-K$. |
 | **Banco Vetorial** | ChromaDB (Local/Embedded) | Armazenamento persistente de embeddings e busca por similaridade de cosseno (`hnsw:space=cosine`). |
 | **Embeddings** | `intfloat/multilingual-e5-large` | Modelo aberto de 1024 dimensões executado 100% localmente via PyTorch, com os prefixos `passage:`/`query:` exigidos pelo e5. |
@@ -92,9 +92,16 @@ flowchart TD
 Para experimentar o projeto imediatamente sem a necessidade de instalar Python, Docker ou dependências na sua máquina local, utilize o **GitHub Codespaces**:
 
 1. Abra o repositório no Codespaces: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Elfarias/knowledgehub-ai)
-2. O ambiente configurará automaticamente o contêiner Python 3.12 e instalará os pacotes de `requirements.txt`.
-3. Copie `.env.example` para `.env` e defina sua `LLM_API_KEY`.
-4. As portas **8000** (API FastAPI) e **8501** (Interface Streamlit) serão abertas automaticamente para acesso no navegador.
+2. O ambiente é preparado automaticamente: contêiner Python 3.11, instalação do `requirements.txt`, criação do `.env` a partir do `.env.example`, subida do PostgreSQL e criação da tabela de auditoria (`alembic upgrade head`).
+3. Edite o `.env` e preencha sua `LLM_API_KEY`.
+4. No terminal, indexe os documentos e suba a API e a interface (dois terminais):
+   ```bash
+   cd backend && python ingest.py && uvicorn app.main:app --port 8000
+   ```
+   ```bash
+   streamlit run frontend/app.py
+   ```
+5. As portas **8000** (API FastAPI) e **8501** (Interface Streamlit) são encaminhadas automaticamente para o navegador.
 
 ---
 
@@ -110,7 +117,7 @@ Para desenvolvedores e entusiastas que desejam entender ou reproduzir o processo
 | **04** | Pipeline RAG & Integração LLM Gemini | 🤖 [**Geração RAG com Google Gemini**](GUIDES/Geração%20RAG%20com%20Google%20Gemini.md) | 🟢 Concluída |
 | **05** | Exposição via FastAPI Production-Grade | ⚡ [**Resumo de Execução - Fase 5: FastAPI**](GUIDES/PHASE_5_FastAPI.md) | 🟢 Concluída |
 | **06 & 07** | Interface Web (Streamlit) & Validação E2E | 🖥️ [**Fase 6 & 7 — Interface Web e Validação E2E**](GUIDES/PHASE%206_7.MD) | 🟢 Concluída |
-| **1.5** | Consolidação: dependências, configuração única, ingestão unificada, limpeza | 📊 [**PROGRESS.md**](GUIDES/PROGRESS.md) | 🟢 Concluída |
+| **1.5** | Consolidação: dependências, configuração única, ingestão unificada, testes automatizados e CI | 📊 [**PROGRESS.md**](GUIDES/PROGRESS.md) | 🟢 Concluída |
 | **FASE 2** | Roadmap de RAG Avançado, Multimodal & Avaliação | 🗺️ [**Fase 2 - RAG Avaliacao Corporativa**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md) | 🟡 Em Planejamento |
 
 ---
@@ -127,9 +134,10 @@ Para desenvolvedores e entusiastas que desejam entender ou reproduzir o processo
 git clone https://github.com/Elfarias/knowledgehub-ai.git
 cd knowledgehub-ai
 
-# Criar e ativar o ambiente virtual (Windows PowerShell)
+# Criar e ativar o ambiente virtual
 python -m venv venv
-.\venv\Scripts\Activate.ps1
+.\venv\Scripts\Activate.ps1      # Windows (PowerShell)
+# source venv/bin/activate       # Linux / macOS
 
 # Instalar dependências
 pip install -r backend/requirements.txt
@@ -173,6 +181,14 @@ Execute os seguintes comandos em terminais distintos:
   ```
 
 Acesse a interface no seu navegador em: **`http://localhost:8501`**
+
+### 5. Testes e Qualidade de Código
+Na raiz do projeto, com o ambiente virtual ativo:
+```bash
+pytest          # testes automatizados (pasta tests/)
+ruff check .    # lint
+```
+Os testes usam dublês para o ChromaDB, o LLM e o PostgreSQL: rodam em segundos, sem chave de API, banco ou download do modelo. O mesmo par de comandos roda no **GitHub Actions** ([.github/workflows/ci.yml](.github/workflows/ci.yml)) a cada push no `master` e em todo pull request.
 
 ---
 

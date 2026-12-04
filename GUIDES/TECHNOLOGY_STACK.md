@@ -53,9 +53,9 @@ O **KnowledgeHub AI** adota uma arquitetura de monólito modular simples, robust
 * *pgvector (extensão PostgreSQL):* opção, mas ChromaDB simplifica o isolamento do aprendizado de busca vetorial no início do projeto.
 * *Pinecone / Qdrant Cloud:* Dependências de SaaS gerenciados fora do escopo open-source/local.
 
-### 2.5 Modelo de Linguagem (LLM): Google Gemini API
+### 2.5 Modelo de Linguagem (LLM): API compatível com OpenAI (OpenRouter / Gemini)
 * **Função:** Receber o contexto montado com as evidências resgatadas pelo ChromaDB e formular uma resposta precisa, direta e acompanhada das citações de fontes.
-* **Justificativa:** suporte ao português, janela de contexto ampla, baixo custo (tier gratuito/acessível para dev) e API simples de integrar via pacote oficial `google-genai`.
+* **Justificativa:** o cliente `openai` fala com qualquer provedor que siga o padrão da API da OpenAI. Trocar de provedor (OpenRouter, Google Gemini, Ollama local) é só mudar `LLM_BASE_URL` e `LLM_MODEL` no `.env`, sem alterar código. O padrão é o OpenRouter, que oferece modelos gratuitos para desenvolvimento; o Gemini segue como opção pelo bom suporte ao português e baixo custo.
 * **Alternativas consideradas:**
 * *Ollama / Local LLM (Llama 3, Mistral):* Requer alto consumo de VRAM/GPU local para inferência fluida.
 * *OpenAI GPT-4o-mini:* Alternativa viável, mantida como opção secondary fallback.

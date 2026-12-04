@@ -19,6 +19,7 @@ pymupdf==1.24.1
 sentence-transformers==2.5.1
 torch==2.2.1
 chromadb==0.4.24
+numpy<2  # chromadb 0.4.x usa np.float_, removido no NumPy 2.0
 posthog<6  # chromadb 0.4.x quebra com posthog>=6 (erros de telemetria no log)
 
 # LLM (cliente compatível com OpenAI: OpenRouter, Gemini, Ollama...)
@@ -30,5 +31,5 @@ requests>=2.31
 
 # Qualidade e testes
 pytest==8.1.1
-httpx>=0.27
+httpx>=0.27,<0.28  # TestClient do Starlette 0.36 não funciona com httpx 0.28
 ruff==0.3.3
