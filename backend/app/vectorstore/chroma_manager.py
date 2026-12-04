@@ -1,77 +1,115 @@
 """
-Gerenciador do Banco Vetorial ChromaDB.
-Responsável por carregar o modelo de embeddings local, criar a coleção 
-e persistir os chunks com seus metadados de rastreabilidade.
+Gerenciador do banco vetorial ChromaDB.
+
+Ponto único de acesso ao ChromaDB e ao modelo de embeddings, usado tanto pela
+ingestão (backend/ingest.py) quanto pela API.
+
+Sobre o modelo e5: o `multilingual-e5-large` foi treinado com prefixos —
+"passage: " para os documentos indexados e "query: " para as perguntas.
+Usar os prefixos nos dois lados melhora a qualidade da recuperação.
 """
 
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any, Dict, List, Optional
+
 import chromadb
-from chromadb.config import Settings
+from chromadb.config import Settings as ChromaSettings
 from sentence_transformers import SentenceTransformer
+
+from app.core.config import settings
+
+PASSAGE_PREFIX = "passage: "
+QUERY_PREFIX = "query: "
+DISTANCE_METRIC = "cosine"
 
 
 class ChromaManager:
     def __init__(
-        self, 
-        persist_directory: str = "data/chroma_db", 
-        collection_name: str = "knowledgehub_docs",
-        model_name: str = "intfloat/multilingual-e5-large"
+        self,
+        persist_directory: Optional[str | Path] = None,
+        collection_name: Optional[str] = None,
+        model_name: Optional[str] = None,
     ):
-        self.persist_directory = Path(persist_directory)
-        self.collection_name = collection_name
-        
-        # Inicializa o cliente persistente do ChromaDB desativando a telemetria anônima
+        self.persist_directory = Path(persist_directory or settings.chroma_dir)
+        self.collection_name = collection_name or settings.collection_name
+        self.model_name = model_name or settings.embedding_model
+
+        self.persist_directory.mkdir(parents=True, exist_ok=True)
         self.client = chromadb.PersistentClient(
             path=str(self.persist_directory),
-            settings=Settings(anonymized_telemetry=False)
+            settings=ChromaSettings(anonymized_telemetry=False),
         )
-        
-        # Carrega o modelo de embeddings local (executando na CPU)
-        print(f"🔄 Carregando modelo de embeddings '{model_name}'...")
-        self.embedding_model = SentenceTransformer(model_name)
-        
-        # Cria ou obtém a coleção no ChromaDB
-        self.collection = self.client.get_or_create_collection(
+        self.embedding_model = SentenceTransformer(self.model_name)
+        self.collection = self._get_or_create_collection()
+
+    def _get_or_create_collection(self):
+        return self.client.get_or_create_collection(
             name=self.collection_name,
-            metadata={"description": "KnowledgeHub AI Corporate Documents Collection"}
+            metadata={
+                "hnsw:space": DISTANCE_METRIC,
+                "description": "KnowledgeHub AI Corporate Documents Collection",
+            },
         )
-        print(f"✅ Conectado à coleção ChromaDB: '{self.collection_name}'")
 
-    def add_chunks(self, chunks: List[Dict[str, Any]]):
-        """
-        Recebe a lista de chunks gerada pelo pdf_processor, calcula os embeddings
-        e os armazena no ChromaDB junto com os metadados de rastreabilidade.
-        """
+    @property
+    def distance_metric(self) -> str:
+        return (self.collection.metadata or {}).get("hnsw:space", "l2")
+
+    def reset_collection(self) -> None:
+        """Apaga e recria a coleção (necessário, por exemplo, para trocar a métrica de distância)."""
+        try:
+            self.client.delete_collection(self.collection_name)
+        except ValueError:
+            pass  # coleção ainda não existia
+        self.collection = self._get_or_create_collection()
+
+    def count(self) -> int:
+        return self.collection.count()
+
+    def embed_passages(self, texts: List[str], show_progress_bar: bool = False) -> List[List[float]]:
+        return self.embedding_model.encode(
+            [PASSAGE_PREFIX + t for t in texts],
+            normalize_embeddings=True,
+            show_progress_bar=show_progress_bar,
+        ).tolist()
+
+    def embed_query(self, query_text: str) -> List[float]:
+        return self.embedding_model.encode(
+            QUERY_PREFIX + query_text,
+            normalize_embeddings=True,
+        ).tolist()
+
+    def add_chunks(self, chunks: List[Dict[str, Any]], show_progress_bar: bool = True) -> int:
+        """Vetoriza os chunks e grava (upsert) no ChromaDB. Devolve quantos foram gravados."""
         if not chunks:
-            print("⚠️ Nenhum chunk fornecido para adição.")
-            return
+            return 0
 
-        ids = [chunk["chunk_id"] for chunk in chunks]
-        texts = [chunk["text"] for chunk in chunks]
-        metadados = [chunk["metadata"] for chunk in chunks]
-
-        print(f"🔄 Calculando embeddings para {len(texts)} chunks...")
-        embeddings = self.embedding_model.encode(texts, show_progress_bar=True).tolist()
-
-        # Insere no ChromaDB
+        embeddings = self.embed_passages([c["text"] for c in chunks], show_progress_bar)
         self.collection.upsert(
-            ids=ids,
-            documents=texts,
+            ids=[c["chunk_id"] for c in chunks],
+            documents=[c["text"] for c in chunks],
             embeddings=embeddings,
-            metadatas=metadados
+            metadatas=[c["metadata"] for c in chunks],
         )
-        print(f"✅ {len(ids)} chunks vetorizados e salvos com sucesso no ChromaDB!")
+        return len(chunks)
 
-    def query_similarity(self, query_text: str, n_results: int = 3) -> Dict[str, Any]:
+    def query_similarity(self, query_text: str, n_results: int = 3) -> List[Dict[str, Any]]:
         """
-        Realiza uma busca semântica por similaridade no banco vetorial,
-        retornando os trechos mais relevantes e suas evidências (metadados).
+        Busca semântica. Devolve uma lista de chunks:
+        [{"id", "text", "metadata", "distance"}, ...] do mais para o menos relevante.
         """
-        query_embedding = self.embedding_model.encode([f"query: {query_text}"]).tolist()
-
         results = self.collection.query(
-            query_embeddings=query_embedding,
-            n_results=n_results
+            query_embeddings=[self.embed_query(query_text)],
+            n_results=n_results,
+            include=["documents", "metadatas", "distances"],
         )
-        return results
+
+        ids = results.get("ids", [[]])[0]
+        docs = (results.get("documents") or [[]])[0]
+        metas = (results.get("metadatas") or [[]])[0]
+        dists = (results.get("distances") or [[]])[0]
+
+        return [
+            {"id": i, "text": d, "metadata": m or {}, "distance": dist}
+            for i, d, m, dist in zip(ids, docs, metas, dists)
+        ]

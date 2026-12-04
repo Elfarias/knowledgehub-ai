@@ -1,35 +1,60 @@
 """
-Aplicação principal FastAPI para o KnowledgeHub AI.
-Expõe endpoints para consulta RAG corporativa com citação de fontes, CORS, Health Check,
-registo de auditoria em BD e endpoint de diagnóstico do ChromaDB.
+Aplicação principal FastAPI do KnowledgeHub AI.
+
+Expõe a consulta RAG com citação de fontes, health check, auditoria no PostgreSQL
+e um endpoint de diagnóstico do ChromaDB (somente em desenvolvimento).
 """
 
-from fastapi import FastAPI, HTTPException, status, Depends, Request
+import logging
+from contextlib import asynccontextmanager
+from typing import Any, Dict, List
+
+from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from typing import List, Dict, Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
-import os
-import logging
-import chromadb
-from sentence_transformers import SentenceTransformer
 
-from app.services.llm_service import GeminiService
-from app.modules.chat.router import router as chat_router
+from app.core.config import settings
 from app.core.database import get_db
 from app.modules.chat.service import create_query_log
+from app.services.llm_service import LLMService
+from app.vectorstore.chroma_manager import ChromaManager
 
-# Configuração de logging estruturado
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("KnowledgeHubAPI")
+
+NO_CONTEXT_ANSWER = (
+    "Não possuo informações relevantes nos documentos internos para responder a esta solicitação."
+)
+EXCERPT_MAX_CHARS = 300
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Carrega ChromaDB, modelo de embeddings e cliente do LLM uma única vez, na subida da API."""
+    logger.info("Inicializando ChromaDB em %s e modelo %s...", settings.chroma_dir, settings.embedding_model)
+    app.state.vector_store = ChromaManager()
+    app.state.llm = LLMService()
+
+    if app.state.vector_store.count() == 0:
+        logger.warning("A coleção está vazia. Rode 'python ingest.py' na pasta backend.")
+    if app.state.vector_store.distance_metric != "cosine":
+        logger.warning("A coleção usa a métrica '%s'. Rode 'python ingest.py' para recriá-la com cosseno.",
+                       app.state.vector_store.distance_metric)
+
+    logger.info("Serviços prontos. LLM: %s", app.state.llm.provider_label)
+    yield
+
 
 app = FastAPI(
     title="KnowledgeHub AI API",
-    description="API corporativa de RAG com citação de fontes, governança de dados, registo de auditoria em BD e segurança de nível de produção.",
-    version="1.1.2"
+    description="API corporativa de RAG com citação de fontes e auditoria em PostgreSQL.",
+    version="1.2.0",
+    lifespan=lifespan,
 )
 
-# Middleware de cabeçalhos de segurança HTTP recomendados (OWASP / Lighthouse)
+
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     response = await call_next(request)
@@ -39,186 +64,123 @@ async def add_security_headers(request: Request, call_next):
     response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
     return response
 
-# Configuração de CORS com origens explícitas e configuráveis via ambiente
-raw_origins = os.getenv(
-    "ALLOWED_ORIGINS",
-    "http://localhost:8501,http://127.0.0.1:8501,http://localhost:3000,http://127.0.0.1:3000"
-)
-allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=allowed_origins,
+    allow_origins=settings.origins_list,
     allow_credentials=True,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
-# Registo dos routers modulares (ex: módulo de chat e logs de auditoria RAG)
-app.include_router(chat_router)
-
-# Inicialização segura dos serviços globais (ChromaDB, Embeddings, LLM com caminho absoluto)
-try:
-    llm_service = GeminiService()
-    
-    # Caminho absoluto fixo para a pasta data/chroma_db dentro de 'backend'
-    BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    CHROMA_DIR = os.path.join(BASE_DIR, "data", "chroma_db")
-    DOCS_DIR = os.path.join(BASE_DIR, "data", "docs")
-    
-    EMBEDDING_MODEL_NAME = "intfloat/multilingual-e5-large"
-
-    logger.info(f"🔄 Inicializando ChromaDB em: {CHROMA_DIR}")
-    chroma_client = chromadb.PersistentClient(path=CHROMA_DIR)
-    collection = chroma_client.get_or_create_collection(name="knowledgehub_docs")
-    
-    logger.info("🔄 Carregando modelo de embeddings...")
-    embedding_model = SentenceTransformer(EMBEDDING_MODEL_NAME)
-    logger.info("✅ Serviços globais inicializados com sucesso para a API.")
-except Exception as e:
-    logger.error(f"❌ Erro crítico ao inicializar dependências da API: {e}")
-    raise e
-
 
 class QueryRequest(BaseModel):
-    query: str = Field(
-        ...,
-        min_length=2,
-        max_length=2000,
-        description="Pergunta do usuário para a base corporativa",
-        example="Quais são as regras para home office?"
-    )
-    top_k: int = Field(
-        default=3,
-        ge=1,
-        le=20,
-        description="Número de chunks relevantes a recuperar (entre 1 e 20)"
-    )
+    query: str = Field(..., min_length=2, max_length=2000,
+                       description="Pergunta do usuário para a base corporativa",
+                       examples=["Quais são as regras para home office?"])
+    top_k: int = Field(default=3, ge=1, le=20, description="Número de chunks a recuperar (1 a 20)")
+
+
+class Source(BaseModel):
+    source: str
+    page: Any
+    excerpt: str
+    score: float | None = None
+
 
 class QueryResponse(BaseModel):
     query: str
     answer: str
-    sources: List[Dict[str, Any]]
+    sources: List[Source]
+
+
+def build_sources(chunks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Uma fonte por (documento, página), mantendo o trecho mais relevante e a ordem de relevância."""
+    sources: List[Dict[str, Any]] = []
+    seen = set()
+    for chunk in chunks:
+        meta = chunk["metadata"]
+        key = (meta.get("source", "Desconhecido"), meta.get("page", "N/A"))
+        if key in seen:
+            continue
+        seen.add(key)
+
+        text = chunk["text"]
+        excerpt = text if len(text) <= EXCERPT_MAX_CHARS else text[:EXCERPT_MAX_CHARS].rstrip() + "…"
+        distance = chunk.get("distance")
+        sources.append({
+            "source": key[0],
+            "page": key[1],
+            "excerpt": excerpt,
+            # com distância cosseno, similaridade = 1 - distância
+            "score": round(1 - distance, 4) if distance is not None else None,
+        })
+    return sources
 
 
 @app.get("/", tags=["Status"])
 def read_root():
-    return {
-        "status": "online",
-        "service": "KnowledgeHub AI API",
-        "phase": "Produção - Modular com Auditoria PostgreSQL e Diagnóstico"
-    }
+    return {"status": "online", "service": "KnowledgeHub AI API", "version": app.version}
 
 
 @app.get("/health", tags=["Status"])
-def health_check():
-    """Valida a saúde do serviço, a conectividade com o ChromaDB e os módulos ativos."""
+def health_check(request: Request):
+    """Valida a conectividade com o ChromaDB e informa o provedor de LLM configurado."""
     try:
-        count = collection.count()
         return {
             "status": "healthy",
             "chroma_db": "connected",
-            "documents_indexed": count,
-            "llm_provider": "OpenRouter / Gemini / NVIDIA Nemotron",
-            "modules": ["chat_rag", "audit_logging", "chroma_debug"]
+            "documents_indexed": request.app.state.vector_store.count(),
+            "llm_provider": request.app.state.llm.provider_label,
         }
-    except Exception as e:
-        logger.error(f"Health check falhou: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Serviço degradado ou dependências inacessíveis."
-        )
+    except Exception:
+        logger.exception("Health check falhou")
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Serviço degradado ou dependências inacessíveis.")
 
 
 @app.get("/api/v1/debug/chroma", tags=["Debug"])
-def debug_chroma_collection():
-    """Retorna o número de documentos indexados e uma amostra do conteúdo no ChromaDB (somente em desenvolvimento)."""
-    env = os.getenv("ENVIRONMENT", "development").lower()
-    if env not in ("development", "dev", "local"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Endpoint de debug desativado em ambiente de produção."
-        )
-    try:
-        count = collection.count()
-        sample = collection.peek(limit=5) if count > 0 else {"metadatas": [], "documents": []}
-        
-        return {
-            "total_chunks_indexados": count,
-            "amostra_metadados": sample.get("metadatas", []),
-            "amostra_textos": sample.get("documents", [])
-        }
-    except Exception as e:
-        logger.error(f"Erro ao acessar ChromaDB no endpoint de debug: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Falha ao obter diagnóstico do ChromaDB."
-        )
+def debug_chroma_collection(request: Request):
+    """Amostra do conteúdo do ChromaDB (somente em desenvolvimento)."""
+    if not settings.is_development:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Endpoint de debug desativado fora de desenvolvimento.")
+
+    store: ChromaManager = request.app.state.vector_store
+    sample = store.collection.peek(limit=5)
+    return {
+        "total_chunks_indexados": store.count(),
+        "metrica_distancia": store.distance_metric,
+        "amostra_metadados": sample.get("metadatas", []),
+        "amostra_textos": sample.get("documents", []),
+    }
 
 
 @app.post("/api/v1/query", response_model=QueryResponse, tags=["RAG Query"])
 async def query_knowledge_base(
-    request: QueryRequest,
-    db: AsyncSession = Depends(get_db)
+    payload: QueryRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
 ):
+    store: ChromaManager = request.app.state.vector_store
+    llm: LLMService = request.app.state.llm
+
     try:
-        logger.info(f"🔍 Recebida requisição de consulta: '{request.query}'")
-        
-        # 1. Gerar embedding da query
-        query_embedding = embedding_model.encode(request.query).tolist()
+        # Embedding e chamada ao LLM são síncronos e lentos: rodam numa thread
+        # para não bloquear o event loop (e as outras requisições) do FastAPI.
+        chunks = await run_in_threadpool(store.query_similarity, payload.query, payload.top_k)
 
-        # 2. Buscar chunks relevantes no ChromaDB
-        results = collection.query(
-            query_embeddings=[query_embedding],
-            n_results=request.top_k
-        )
-
-        documents = results["documents"][0] if results["documents"] else []
-        metadatas = results["metadatas"][0] if results["metadatas"] else []
-
-        context_chunks = []
-        for doc, meta in zip(documents, metadatas):
-            context_chunks.append({
-                "text": doc,
-                "metadata": meta
-            })
-
-        if not context_chunks:
-            answer = "Não possuo informações relevantes nos documentos internos para responder a esta solicitação."
-            sources = []
+        if chunks:
+            answer = await run_in_threadpool(llm.generate_answer, payload.query, chunks)
+            sources = build_sources(chunks)
         else:
-            # 3. Gerar resposta fundamentada via LLM
-            answer = llm_service.generate_answer(request.query, context_chunks)
-
-            # 4. Extrair metadados das fontes consultadas
-            sources = [
-                {
-                    "source": chunk["metadata"].get("source", "Desconhecido"),
-                    "page": chunk["metadata"].get("page", "N/A")
-                }
-                for chunk in context_chunks
-            ]
-
-        # 5. Registo de auditoria no PostgreSQL
-        await create_query_log(
-            db=db,
-            user_query=request.query,
-            llm_response=answer,
-            sources=sources
-        )
-
-        logger.info(f"✅ Resposta gerada e auditada com sucesso. Fontes consultadas: {len(sources)}")
-        return QueryResponse(
-            query=request.query,
-            answer=answer,
-            sources=sources
-        )
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"❌ Erro ao processar requisição de consulta: {str(e)}", exc_info=True)
+            answer, sources = NO_CONTEXT_ANSWER, []
+    except Exception:
+        logger.exception("Erro ao processar a consulta RAG")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Erro interno no processamento da consulta RAG. Por favor, tente novamente mais tarde."
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "Erro interno no processamento da consulta RAG. Tente novamente mais tarde.",
         )
+
+    await create_query_log(db=db, user_query=payload.query, llm_response=answer, sources=sources)
+
+    logger.info("Consulta respondida com %d fontes.", len(sources))
+    return QueryResponse(query=payload.query, answer=answer, sources=sources)

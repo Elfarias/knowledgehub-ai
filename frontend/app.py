@@ -48,6 +48,17 @@ with st.sidebar:
         help="Quantidade de trechos (chunks) que o ChromaDB buscará para montar o contexto do LLM."
     )
 
+def render_sources(sources):
+    """Exibe as fontes com documento, página, relevância e o trecho de evidência."""
+    with st.expander(f"📚 Fontes Consultadas ({len(sources)})"):
+        for idx, src in enumerate(sources, 1):
+            score = src.get("score")
+            score_txt = f" | Relevância: `{score:.2f}`" if isinstance(score, (int, float)) else ""
+            st.markdown(f"**{idx}.** `{src.get('source')}` | Página: `{src.get('page')}`{score_txt}")
+            if src.get("excerpt"):
+                st.caption(f"“{src['excerpt']}”")
+
+
 # --- HISTÓRICO DE CHAT DA SESSÃO ---
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -57,9 +68,7 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
         if "sources" in message and message["sources"]:
-            with st.expander("📚 Fontes Consultadas"):
-                for idx, src in enumerate(message["sources"], 1):
-                    st.write(f"**{idx}.** Documento: `{src.get('source')}` | Página: `{src.get('page')}`")
+            render_sources(message["sources"])
 
 # --- ENTRADA DA PERGUNTA DO USUÁRIO ---
 if prompt := st.chat_input("Faça uma pergunta sobre as políticas corporativas..."):
@@ -73,7 +82,7 @@ if prompt := st.chat_input("Faça uma pergunta sobre as políticas corporativas.
         with st.spinner("Buscando no banco vetorial e sintetizando a resposta..."):
             try:
                 payload = {"query": prompt, "top_k": top_k}
-                response = requests.post(f"{API_BASE_URL}/api/v1/query", json=payload, timeout=30)
+                response = requests.post(f"{API_BASE_URL}/api/v1/query", json=payload, timeout=90)
                 
                 if response.status_code == 200:
                     data = response.json()
@@ -83,9 +92,7 @@ if prompt := st.chat_input("Faça uma pergunta sobre as políticas corporativas.
                     st.markdown(answer)
                     
                     if sources:
-                        with st.expander("📚 Fontes Consultadas"):
-                            for idx, src in enumerate(sources, 1):
-                                st.write(f"**{idx}.** Documento: `{src.get('source')}` | Página: `{src.get('page')}`")
+                        render_sources(sources)
                     
                     # Salva a resposta no histórico da sessão
                     st.session_state.messages.append({

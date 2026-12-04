@@ -15,11 +15,14 @@ if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
 # Importações validadas
-from app.core.database import Base
-from app.modules.chat.models import QueryLogModel
+from app.core.database import Base, DATABASE_URL  # noqa: E402
+from app.modules.chat.models import QueryLogModel  # noqa: E402,F401 (registra o modelo no metadata)
 
 # Objeto de configuração do Alembic
 config = context.config
+
+# A URL vem do .env (via app.core.config), não do alembic.ini.
+config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)

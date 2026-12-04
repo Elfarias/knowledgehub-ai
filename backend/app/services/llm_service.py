@@ -1,68 +1,77 @@
 """
-Serviço de Integração com LLM via OpenRouter.
-Responsável por formatar o prompt grounded (com contexto) e gerar respostas com citações.
+Serviço de integração com o LLM.
+
+Usa o cliente `openai`, que fala com qualquer provedor de API compatível com OpenAI
+(OpenRouter, Google Gemini, Ollama, etc.). O provedor é escolhido pelas variáveis
+LLM_BASE_URL e LLM_MODEL no .env.
 """
 
-import os
-from typing import List, Dict, Any
-from dotenv import load_dotenv
+from typing import Any, Dict, List, Optional
+
 from openai import OpenAI
 
-# Carrega as variáveis de ambiente do arquivo .env da raiz
-load_dotenv()
+from app.core.config import settings
+
+SYSTEM_PROMPT = """Você é o KnowledgeHub AI, um assistente especialista em responder dúvidas corporativas com base estrita nos documentos fornecidos.
+
+DIRETRIZES OBRIGATÓRIAS:
+1. Responda à pergunta do usuário utilizando APENAS as informações presentes no CONTEXTO.
+2. Para cada afirmação principal, cite a fonte exata e a página (exemplo: [Nome_do_Arquivo.pdf, Pág. X]).
+3. Se o contexto não contiver informações suficientes, declare claramente que não possui essa informação nos documentos internos.
+4. Mantenha um tom profissional, direto e conciso."""
 
 
-class GeminiService:
-    def __init__(self, model_name: str = "nvidia/nemotron-3.5-super-vl:free", api_key: str = None):
-        resolved_key = api_key or os.getenv("OPENROUTER_API_KEY")
+class LLMService:
+    def __init__(
+        self,
+        api_key: Optional[str] = None,
+        base_url: Optional[str] = None,
+        model_name: Optional[str] = None,
+    ):
+        resolved_key = (api_key or settings.llm_api_key).strip()
         if not resolved_key:
             raise ValueError(
-                "A variável OPENROUTER_API_KEY não foi encontrada no arquivo .env."
+                "Chave do LLM não encontrada. Defina LLM_API_KEY (ou OPENROUTER_API_KEY) no arquivo .env."
             )
-        
-        # Configuração oficial para o OpenRouter
-        self.client = OpenAI(
-            base_url="https://openrouter.ai/api/v1",
-            api_key=resolved_key.strip(),
-        )
-        self.model_name = model_name
 
-    def _build_context_prompt(self, query: str, context_chunks: List[Dict[str, Any]]) -> str:
+        self.base_url = base_url or settings.llm_base_url
+        self.model_name = model_name or settings.llm_model
+        self.client = OpenAI(
+            base_url=self.base_url,
+            api_key=resolved_key,
+            timeout=settings.llm_timeout_seconds,
+        )
+
+    @property
+    def provider_label(self) -> str:
+        return f"{self.model_name} @ {self.base_url}"
+
+    @staticmethod
+    def build_user_prompt(query: str, context_chunks: List[Dict[str, Any]]) -> str:
         formatted_context = ""
         for idx, chunk in enumerate(context_chunks, start=1):
             source = chunk["metadata"].get("source", "Desconhecido")
             page = chunk["metadata"].get("page", "N/A")
-            text = chunk["text"]
-            formatted_context += f"--- DOCUMENTO [{idx}] ---\nFonte: {source} (Página {page})\nConteúdo:\n{text}\n\n"
+            formatted_context += (
+                f"--- DOCUMENTO [{idx}] ---\n"
+                f"Fonte: {source} (Página {page})\n"
+                f"Conteúdo:\n{chunk['text']}\n\n"
+            )
 
-        prompt = f"""Você é o KnowledgeHub AI, um assistente especialista em responder dúvidas corporativas com base estrita nos documentos fornecidos.
-
-DIRETRIZES OBRIGATÓRIAS:
-1. Responda à pergunta do usuário utilizando APENAS as informações presentes no CONTEXTO abaixo.
-2. Para cada afirmação principal, cite a fonte exata e a página indicadas no documento (exemplo: [Nome_do_Arquivo.pdf, Pág. X]).
-3. Se o contexto não contiver informações suficientes para responder à pergunta, declare claramente que não possui essa informação nos documentos internos.
-4. Mantenha um tom profissional, direto e conciso.
-
-CONTEXTO RECUPERADO:
-{formatted_context}
-
-PERGUNTA DO USUÁRIO:
-{query}
-
-RESPOSTA FUNDAMENTADA:"""
-        return prompt
+        return (
+            f"CONTEXTO RECUPERADO:\n{formatted_context}\n"
+            f"PERGUNTA DO USUÁRIO:\n{query}\n\n"
+            "RESPOSTA FUNDAMENTADA:"
+        )
 
     def generate_answer(self, query: str, context_chunks: List[Dict[str, Any]]) -> str:
-        prompt = self._build_context_prompt(query, context_chunks)
-        
         response = self.client.chat.completions.create(
             model=self.model_name,
             messages=[
-                {"role": "user", "content": prompt}
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": self.build_user_prompt(query, context_chunks)},
             ],
-            extra_headers={
-                "HTTP-Referer": "https://github.com/knowledgehub-ai",
-                "X-Title": "KnowledgeHub AI",
-            }
+            temperature=0.1,
+            extra_headers={"X-Title": "KnowledgeHub AI"},
         )
-        return response.choices[0].message.content
+        return response.choices[0].message.content or ""
