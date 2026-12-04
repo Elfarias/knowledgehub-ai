@@ -1,33 +1,28 @@
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+from typing import AsyncIterator
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import declarative_base
-import os
 
-# Exemplo de URL de conexão assíncrona para PostgreSQL (ajuste conforme as suas variáveis de ambiente se necessário)
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", 
-    "postgresql+asyncpg://postgres:postgrespassword@localhost:5432/knowledgehub"
-)
+from app.core.config import settings
 
-# Criar motor assíncrono do SQLAlchemy
-engine = create_async_engine(DATABASE_URL, echo=True, future=True)
 
-# Fábrica de sessões assíncronas
-async_session_maker = async_sessionmaker(
-    engine, 
-    class_=AsyncSession, 
-    expire_on_commit=False
-)
+def _async_url(url: str) -> str:
+    """Garante o driver assíncrono (asyncpg) mesmo se a URL vier como postgresql://."""
+    if url.startswith("postgresql://"):
+        return url.replace("postgresql://", "postgresql+asyncpg://", 1)
+    return url
 
-# Base declarativa para os modelos
+
+DATABASE_URL = _async_url(settings.database_url)
+
+engine = create_async_engine(DATABASE_URL, echo=False, pool_pre_ping=True)
+
+async_session_maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
 Base = declarative_base()
 
-async def get_db() -> AsyncSession:
-    """
-    Dependência assíncrona do FastAPI para obter a sessão da base de dados.
-    Garante que a sessão é fechada corretamente após o uso.
-    """
+
+async def get_db() -> AsyncIterator[AsyncSession]:
+    """Dependência do FastAPI que entrega uma sessão e a fecha ao final da requisição."""
     async with async_session_maker() as session:
-        try:
-            yield session
-        finally:
-            await session.close()
+        yield session

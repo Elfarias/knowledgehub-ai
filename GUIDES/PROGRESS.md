@@ -2,9 +2,9 @@
 
 ## 1. Visão Geral do Status
 
-* **Status Atual:** Concluído — Fases 1 a 7 totalmente validadas.
-* **Última Atualização:** 05/11/2026.
-* **Sprint Atual:** Conclusão do MVP & Validação E2E.
+* **Status Atual:** MVP consolidado — Fases 1 a 7 + Fase 1.5 (consolidação) concluídas.
+* **Última Atualização:** 04/12/2026.
+* **Próxima Etapa:** Testes automatizados e Fase 2 — RAG Avançado & Avaliação.
 
 ## 2. Histórico de Entregas Realizadas
 
@@ -23,7 +23,7 @@
 * Status: **Concluída em 05/11/2026**
 * [x] **Fase 1:** Setup da infraestrutura FastAPI, PostgreSQL (`docker-compose.yml`) e rotas base (`/health`).
 * [x] **Fase 2:** Implementação do script de ingestão e fatiamento documental de PDFs corporativos em `data/docs/`.
-* [x] **Fase 3:** Indexação vetorial com o modelo `intfloat/multilingual-e5-large` e armazenamento persistente no ChromaDB (`knowledgehub_docs` - 29 chunks).
+* [x] **Fase 3:** Indexação vetorial com o modelo `intfloat/multilingual-e5-large` e armazenamento persistente no ChromaDB (`knowledgehub_docs`).
 * [x] **Fase 4:** Modelagem e implementação de auditoria assíncrona em PostgreSQL via SQLAlchemy na tabela `public.query_logs`.
 * [x] **Fase 5:** Orquestração do pipeline RAG na rota `POST /api/v1/query` integrada ao LLM Gemini com citação explícita de fontes (documento e página).
 
@@ -31,6 +31,17 @@
 * Status: **Concluída em 05/11/2026**
 * [x] **Fase 6:** Interface web interativa construída em Streamlit com suporte a seleção de $Top-K$, monitoramento de status de saúde e renderização de cartões de evidência.
 * [x] **Fase 7:** Correção de alinhamento de diretórios absolutos (`__file__`), testes de integração de ponta a ponta (E2E) e validação final da persistência do log no PostgreSQL.
+
+### Sprint 4 — Fase 1.5: Consolidação do MVP
+* Status: **Concluída em 04/12/2026**
+* [x] `requirements.txt` completo (SQLAlchemy, asyncpg, Alembic, cliente OpenAI, Streamlit): o projeto instala a partir de um clone limpo.
+* [x] Configuração centralizada em `backend/app/core/config.py` (pydantic-settings); `.env.example`, `docker-compose.yml`, Alembic e README alinhados.
+* [x] LLM desacoplado do provedor: `LLMService` com `LLM_BASE_URL`/`LLM_MODEL` (OpenRouter por padrão, Gemini opcional).
+* [x] Correção dos prefixos do e5 (`passage:` na indexação, `query:` na busca), embeddings normalizados e coleção com métrica cosseno.
+* [x] Pipeline de ingestão único (`pdf_processor` + `ChromaManager`), IDs de chunk estáveis e reconstrução completa da coleção (30 PDFs → 219 chunks).
+* [x] API com `lifespan`, chamadas bloqueantes fora do event loop (`run_in_threadpool`) e fontes deduplicadas com trecho de evidência e score.
+* [x] Remoção de código morto (router de chat simulado, router RAG quebrado, cópias de arquivo) e da pasta `Docs/` duplicada.
+* [ ] Testes automatizados com pytest e CI no GitHub Actions (próximo passo).
 
 ## 3. Matriz de Acompanhamento do `IMPLEMENTATION-PLAN.md`
 

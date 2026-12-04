@@ -42,7 +42,7 @@ flowchart TD
         end
     end
 
-    LLM[🤖 Google Gemini API<br/>Provedor LLM]
+    LLM[🤖 LLM via API compatível com OpenAI<br/>OpenRouter / Gemini]
 
     USER <--> FRONT
     FRONT <--> API
@@ -79,9 +79,9 @@ flowchart TD
 | :--- | :--- | :--- |
 | **Backend & API** | Python 3.12 + FastAPI | API RESTful assíncrona responsável pela orquestração do pipeline RAG. |
 | **Frontend Web** | Streamlit | Interface interativa de chat com painel de métricas e suporte a $Top-K$. |
-| **Banco Vetorial** | ChromaDB (Local/Embedded) | Armazenamento persistente de embeddings e busca por similaridade de cosseno. |
-| **Embeddings** | `intfloat/multilingual-e5-large` | Modelo aberto de 1024 dimensões executado 100% localmente via PyTorch. |
-| **Provedor LLM** | Google Gemini API | Geração de respostas sintetizadas fundamentadas no contexto fornecido. |
+| **Banco Vetorial** | ChromaDB (Local/Embedded) | Armazenamento persistente de embeddings e busca por similaridade de cosseno (`hnsw:space=cosine`). |
+| **Embeddings** | `intfloat/multilingual-e5-large` | Modelo aberto de 1024 dimensões executado 100% localmente via PyTorch, com os prefixos `passage:`/`query:` exigidos pelo e5. |
+| **Provedor LLM** | API compatível com OpenAI (OpenRouter por padrão; Gemini opcional) | Geração de respostas fundamentadas no contexto. Provedor e modelo configuráveis via `.env`. |
 | **Banco Relacional** | PostgreSQL 16 | Auditoria assíncrona e registro de logs de consultas. |
 | **Processamento PDF** | PyMuPDF (`fitz`) | Extração estruturada de texto com rastreabilidade por número de página. |
 
@@ -93,7 +93,7 @@ Para experimentar o projeto imediatamente sem a necessidade de instalar Python, 
 
 1. Instancie o ambiente virtual em nuvem pelo GitHub Codespaces no repositório.
 2. O ambiente configurará automaticamente o contêiner Python 3.12 e instalará os pacotes de `requirements.txt`.
-3. Defina sua variável `GEMINI_API_KEY` no terminal ou arquivo `.env`.
+3. Copie `.env.example` para `.env` e defina sua `LLM_API_KEY`.
 4. As portas **8000** (API FastAPI) e **8501** (Interface Streamlit) serão abertas automaticamente para acesso no navegador.
 
 ---
@@ -110,6 +110,7 @@ Para desenvolvedores e entusiastas que desejam entender ou reproduzir o processo
 | **04** | Pipeline RAG & Integração LLM Gemini | 🤖 [**Geração RAG com Google Gemini**](GUIDES/Geração%20RAG%20com%20Google%20Gemini.md) | 🟢 Concluída |
 | **05** | Exposição via FastAPI Production-Grade | ⚡ [**Resumo de Execução - Fase 5: FastAPI**](GUIDES/PHASE_5_FastAPI.md) | 🟢 Concluída |
 | **06 & 07** | Interface Web (Streamlit) & Validação E2E | 🖥️ [**Fase 6 & 7 — Interface Web e Validação E2E**](GUIDES/PHASE%206_7.MD) | 🟢 Concluída |
+| **1.5** | Consolidação: dependências, configuração única, ingestão unificada, limpeza | 📊 [**PROGRESS.md**](GUIDES/PROGRESS.md) | 🟢 Concluída |
 | **FASE 2** | Roadmap de RAG Avançado, Multimodal & Avaliação | 🗺️ [**Fase 2 - RAG Avaliacao Corporativa**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md) | 🟡 Em Planejamento |
 
 ---
@@ -119,7 +120,7 @@ Para desenvolvedores e entusiastas que desejam entender ou reproduzir o processo
 ### 1. Pré-requisitos
 * Python 3.11 ou 3.12 instalado.
 * Docker Desktop ativo (para o PostgreSQL).
-* Chave de API do Google Gemini (`GEMINI_API_KEY`).
+* Chave de API de um provedor compatível com OpenAI — por padrão [OpenRouter](https://openrouter.ai/keys) (há modelos gratuitos); Google Gemini também funciona.
 
 ### 2. Clonar o Repositório e Configurar o Ambiente Virtual
 ```bash
@@ -135,25 +136,30 @@ pip install -r backend/requirements.txt
 ```
 
 ### 3. Configurar Variáveis de Ambiente
-Crie um arquivo `.env` na raiz do projeto a partir do modelo `.env.example`:
+Copie `.env.example` para `.env` na raiz do projeto e preencha a chave do LLM:
 ```env
-GEMINI_API_KEY=sua_chave_api_aqui
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/knowledgehub
+LLM_API_KEY=sua_chave_aqui
+LLM_BASE_URL=https://openrouter.ai/api/v1
+LLM_MODEL=nvidia/nemotron-3.5-super-vl:free
+DATABASE_URL=postgresql+asyncpg://postgres:postgrespassword@localhost:5432/knowledgehub
 ```
+Toda a configuração é lida em um único lugar: [`backend/app/core/config.py`](backend/app/core/config.py). Para usar o Gemini, veja as linhas comentadas no `.env.example`.
 
 ### 4. Inicializar Serviços (Ordem Recomendada)
 Execute os seguintes comandos em terminais distintos:
 
-* **Terminal 1 — Banco de Dados (PostgreSQL):**
+* **Terminal 1 — Banco de Dados (PostgreSQL) e tabela de auditoria:**
   ```bash
   docker compose up -d
+  alembic upgrade head
   ```
 
-* **Terminal 2 — Processamento de Ingestão (Popular ChromaDB com os PDFs de `Docs/`):**
+* **Terminal 2 — Ingestão (popula o ChromaDB com os PDFs de `backend/data/docs/`):**
   ```bash
   cd backend
   python ingest.py
   ```
+  A ingestão reconstrói a coleção do zero a cada execução (na primeira vez também baixa o modelo de embeddings, ~2 GB).
 
 * **Terminal 3 — Servidor API Backend (FastAPI):**
   ```bash

@@ -1,21 +1,18 @@
-import os
+"""Lista os documentos já indexados no ChromaDB. Uso (pasta backend/): python check_docs_ingestados.py"""
+
 import chromadb
+from chromadb.config import Settings as ChromaSettings
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-CHROMA_DIR = os.path.join(BASE_DIR, "data", "chroma_db")
+from app.core.config import settings
 
-chroma_client = chromadb.PersistentClient(path=CHROMA_DIR)
-collection = chroma_client.get_or_create_collection(name="knowledgehub_docs")
+client = chromadb.PersistentClient(path=str(settings.chroma_dir), settings=ChromaSettings(anonymized_telemetry=False))
+collection = client.get_or_create_collection(name=settings.collection_name)
 
-# Recupera todos os metadados cadastrados
-results = collection.get(include=["metadatas"])
-metadatas = results.get("metadatas", [])
-
-# Extrai os nomes de arquivos únicos (campo "source")
-documentos_ingestados = sorted(list(set(m.get("source") for m in metadatas if m)))
+metadatas = collection.get(include=["metadatas"]).get("metadatas", [])
+documentos = sorted({m.get("source") for m in metadatas if m})
 
 print(f"Total de chunks no ChromaDB: {collection.count()}")
-print(f"Total de documentos únicos: {len(documentos_ingestados)}\n")
-print("📄 Documentos já ingestados:")
-for doc in documentos_ingestados:
+print(f"Métrica de distância: {(collection.metadata or {}).get('hnsw:space', 'l2')}")
+print(f"Total de documentos únicos: {len(documentos)}\n")
+for doc in documentos:
     print(f"  - {doc}")
