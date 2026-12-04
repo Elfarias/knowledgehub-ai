@@ -91,7 +91,7 @@ flowchart TD
 
 Para experimentar o projeto imediatamente sem a necessidade de instalar Python, Docker ou dependências na sua máquina local, utilize o **GitHub Codespaces**:
 
-1. Instancie o ambiente virtual em nuvem pelo GitHub Codespaces no repositório.
+1. Abra o repositório no Codespaces: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Elfarias/knowledgehub-ai)
 2. O ambiente configurará automaticamente o contêiner Python 3.12 e instalará os pacotes de `requirements.txt`.
 3. Copie `.env.example` para `.env` e defina sua `LLM_API_KEY`.
 4. As portas **8000** (API FastAPI) e **8501** (Interface Streamlit) serão abertas automaticamente para acesso no navegador.
@@ -124,7 +124,7 @@ Para desenvolvedores e entusiastas que desejam entender ou reproduzir o processo
 
 ### 2. Clonar o Repositório e Configurar o Ambiente Virtual
 ```bash
-git clone https://github.com/SEU_USUARIO/knowledgehub-ai.git
+git clone https://github.com/Elfarias/knowledgehub-ai.git
 cd knowledgehub-ai
 
 # Criar e ativar o ambiente virtual (Windows PowerShell)
