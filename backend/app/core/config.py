@@ -7,7 +7,7 @@ e o restante do código importa `settings` em vez de chamar os.getenv espalhado.
 
 from functools import lru_cache
 from pathlib import Path
-from typing import List
+from typing import List, Literal
 
 from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     docs_dir: Path = BACKEND_DIR / "data" / "docs"
     collection_name: str = "knowledgehub_docs"
     embedding_model: str = "intfloat/multilingual-e5-large"
+
+    # --- Recuperação ---
+    # "hybrid" = embeddings + BM25 fundidos por RRF (Fase 2.2); "dense" = só embeddings.
+    retrieval_mode: Literal["dense", "hybrid"] = "hybrid"
 
     # --- Chunking ---
     chunk_size: int = 500

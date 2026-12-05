@@ -23,6 +23,7 @@ def session():
 def make_client(session):
     def _make(chunks=None, llm=None):
         main.app.state.vector_store = FakeVectorStore(chunks)
+        main.app.state.retriever = main.app.state.vector_store
         main.app.state.llm = llm or FakeLLM()
 
         async def override_get_db():
@@ -65,6 +66,7 @@ def test_health(make_client, sample_chunks):
     assert body["status"] == "healthy"
     assert body["documents_indexed"] == 3
     assert body["llm_provider"] == FakeLLM.provider_label
+    assert body["retrieval_mode"] in ("dense", "hybrid")
 
 
 def test_cabecalhos_de_seguranca(make_client):

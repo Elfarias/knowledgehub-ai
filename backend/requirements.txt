@@ -12,6 +12,9 @@ sqlalchemy[asyncio]>=2.0,<3  # [asyncio] instala o greenlet, exigido pelo modo a
 asyncpg>=0.29
 alembic>=1.13
 
+# Busca por palavras-chave (BM25) para a busca híbrida
+rank-bm25==0.2.2
+
 # Extração de texto de PDFs
 pymupdf==1.24.1
 

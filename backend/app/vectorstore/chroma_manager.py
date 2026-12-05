@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import chromadb
+import numpy as np
 from chromadb.config import Settings as ChromaSettings
 from sentence_transformers import SentenceTransformer
 
@@ -93,13 +94,41 @@ class ChromaManager:
         )
         return len(chunks)
 
+    def get_all_chunks(self) -> List[Dict[str, Any]]:
+        """Todos os chunks da coleção, sem embeddings: [{"id", "text", "metadata"}, ...]. Usado pelo índice BM25."""
+        results = self.collection.get(include=["documents", "metadatas"])
+        return [
+            {"id": i, "text": d or "", "metadata": m or {}}
+            for i, d, m in zip(results["ids"], results["documents"], results["metadatas"])
+        ]
+
+    def distances_for_ids(self, query_embedding: List[float], ids: List[str]) -> Dict[str, float]:
+        """
+        Distância cosseno entre a pergunta e chunks específicos.
+
+        A busca híbrida usa isto para dar um score semântico aos chunks que só o
+        BM25 encontrou. Os embeddings são normalizados, então cosseno = produto escalar.
+        """
+        if not ids:
+            return {}
+        results = self.collection.get(ids=ids, include=["embeddings"])
+        query = np.asarray(query_embedding)
+        return {
+            i: float(1 - np.dot(query, np.asarray(emb)))
+            for i, emb in zip(results["ids"], results["embeddings"])
+        }
+
     def query_similarity(self, query_text: str, n_results: int = 3) -> List[Dict[str, Any]]:
         """
         Busca semântica. Devolve uma lista de chunks:
         [{"id", "text", "metadata", "distance"}, ...] do mais para o menos relevante.
         """
+        return self.query_by_embedding(self.embed_query(query_text), n_results)
+
+    def query_by_embedding(self, query_embedding: List[float], n_results: int = 3) -> List[Dict[str, Any]]:
+        """Como query_similarity, mas com o embedding da pergunta já calculado."""
         results = self.collection.query(
-            query_embeddings=[self.embed_query(query_text)],
+            query_embeddings=[query_embedding],
             n_results=n_results,
             include=["documents", "metadatas", "distances"],
         )

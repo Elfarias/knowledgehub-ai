@@ -4,7 +4,7 @@
 
 * **Status Atual:** MVP consolidado — Fases 1 a 7 + Fase 1.5 (consolidação) concluídas.
 * **Última Atualização:** 04/12/2026.
-* **Próxima Etapa:** Fase 2 — RAG Avançado & Avaliação.
+* **Próxima Etapa:** Fase 2.3 — Avaliação automatizada das respostas (LLM as a Judge).
 
 ## 2. Histórico de Entregas Realizadas
 
@@ -53,6 +53,13 @@
 * [x] Script `evaluation/evaluate_retrieval.py` com Hit@1/3/5 e MRR, por categoria, e distribuição dos scores para calibrar o fallback.
 * [x] Linha de base registrada: Hit@1 90%, Hit@3 98%, MRR 0,940. Detalhes no guia da Fase 2.
 
+### Sprint 6 — Fase 2.2: Busca Híbrida (BM25 + RRF)
+* Status: **Concluída em 04/12/2026**
+* [x] `bm25_service.py`: índice BM25 em memória, montado a partir dos chunks do ChromaDB (tokenização sem acentos e sem stopwords).
+* [x] `hybrid_retrieval.py`: fusão por Reciprocal Rank Fusion (k=60, 20 candidatos por busca), com a mesma interface do `ChromaManager`.
+* [x] API usa a busca híbrida por padrão (`RETRIEVAL_MODE=hybrid`; `dense` volta à busca vetorial pura). `/health` informa o modo.
+* [x] Avaliação com `--mode dense|sparse|hybrid`: a híbrida chegou a Hit@1 95%, Hit@3 100%, MRR 0,975 (densa: 90% / 98% / 0,940).
+
 ## 3. Matriz de Acompanhamento do `IMPLEMENTATION-PLAN.md`
 
 | Fase | Descrição | Status | Data de Conclusão |
@@ -69,6 +76,6 @@
 
 Com o MVP completamente validado e operacional, as etapas futuras de evolução do produto englobam:
 
-1. **Busca Híbrida:** Combinação de busca semântica vetorial com BM25 (keyword search).
+1. ~~**Busca Híbrida:** Combinação de busca semântica vetorial com BM25 (keyword search).~~ Concluída na Fase 2.2.
 2. **Filtros por Departamento:** Restrição de consulta por metadados de acesso de usuários.
 3. **Métricas RAG:** Avaliação quantitativa de qualidade de recuperação (e.g., Ragas, TruLens).

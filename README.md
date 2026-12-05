@@ -118,7 +118,7 @@ Para desenvolvedores e entusiastas que desejam entender ou reproduzir o processo
 | **05** | Exposição via FastAPI Production-Grade | ⚡ [**Resumo de Execução - Fase 5: FastAPI**](GUIDES/PHASE_5_FastAPI.md) | 🟢 Concluída |
 | **06 & 07** | Interface Web (Streamlit) & Validação E2E | 🖥️ [**Fase 6 & 7 — Interface Web e Validação E2E**](GUIDES/PHASE%206_7.MD) | 🟢 Concluída |
 | **1.5** | Consolidação: dependências, configuração única, ingestão unificada, testes automatizados e CI | 📊 [**PROGRESS.md**](GUIDES/PROGRESS.md) | 🟢 Concluída |
-| **FASE 2** | Roadmap de RAG Avançado, Multimodal & Avaliação | 🗺️ [**Fase 2 - RAG Avaliacao Corporativa**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md) | 🟡 Em Andamento (2.1 concluída) |
+| **FASE 2** | Roadmap de RAG Avançado, Multimodal & Avaliação | 🗺️ [**Fase 2 - RAG Avaliacao Corporativa**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md) | 🟡 Em Andamento (2.1 e 2.2 concluídas) |
 
 ---
 
@@ -190,9 +190,10 @@ ruff check .    # lint
 ```
 Para medir a **qualidade da busca** contra o gold dataset (requer o ChromaDB indexado, não chama o LLM):
 ```bash
-python -m evaluation.evaluate_retrieval
+python -m evaluation.evaluate_retrieval                 # busca híbrida (padrão da API)
+python -m evaluation.evaluate_retrieval --mode dense    # compara com a busca só por embeddings
 ```
-Os resultados de referência estão no [guia da Fase 2](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md#-resultados-da-fase-21--linha-de-base-da-recuperação).
+Os resultados de referência estão no [guia da Fase 2](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md#-resultados-da-fase-22--busca-híbrida-bm25--rrf): a busca híbrida (embeddings + BM25) acerta o documento no 1º resultado em 95% das perguntas, contra 90% da busca vetorial pura.
 
 Os testes usam dublês para o ChromaDB, o LLM e o PostgreSQL: rodam em segundos, sem chave de API, banco ou download do modelo. O mesmo par de comandos roda no **GitHub Actions** ([.github/workflows/ci.yml](.github/workflows/ci.yml)) a cada push no `master` e em todo pull request.
 
@@ -202,7 +203,7 @@ Os testes usam dublês para o ChromaDB, o LLM e o PostgreSQL: rodam em segundos,
 
 Com a entrega do MVP funcional da Fase 1, a próxima etapa de desenvolvimento está detalhada no [**Fase 2 - RAG Avaliacao Corporativa.md**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md), englobando as seguintes evoluções de engenharia:
 
-1. **Busca Híbrida (Dense + Sparse Retrieval):** Combinação do motor vetorial ChromaDB com busca por palavras-chave via **BM25** e fusão por *Reciprocal Rank Fusion (RRF)* para garantir recuperação exata de códigos e siglas corporativas.
+1. ✅ **Busca Híbrida (Dense + Sparse Retrieval)** — concluída na Fase 2.2: Combinação do motor vetorial ChromaDB com busca por palavras-chave via **BM25** e fusão por *Reciprocal Rank Fusion (RRF)* para garantir recuperação exata de códigos e siglas corporativas.
 2. **Filtros Dinâmicos por Metadados:** Filtragem pré-busca por departamento (ex: `RH`, `Financeiro`, `Jurídico`) garantindo isolamento de contexto.
 3. **Avaliação Automatizada (*LLM as a Judge* / *Ragas*):** Criação de dataset de teste de referência (*Gold Standard*) para medição contínua de fidelidade (*faithfulness*), relevância (*answer relevance*) e precisão de contexto.
 4. **Auto-Correção e Fallback (Self-Corrective RAG):** Verificação de limiares de relevância para acionamento de guardrails quando a base documental não contiver a resposta desejada.

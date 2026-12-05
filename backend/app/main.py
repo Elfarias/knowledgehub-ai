@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.database import get_db
 from app.modules.chat.service import create_query_log
+from app.services.hybrid_retrieval import HybridRetriever
 from app.services.llm_service import LLMService
 from app.vectorstore.chroma_manager import ChromaManager
 
@@ -43,14 +44,20 @@ async def lifespan(app: FastAPI):
         logger.warning("A coleção usa a métrica '%s'. Rode 'python ingest.py' para recriá-la com cosseno.",
                        app.state.vector_store.distance_metric)
 
-    logger.info("Serviços prontos. LLM: %s", app.state.llm.provider_label)
+    if settings.retrieval_mode == "hybrid":
+        app.state.retriever = HybridRetriever(app.state.vector_store)
+        app.state.retriever.refresh()  # monta o índice BM25 já na subida, não na 1ª pergunta
+    else:
+        app.state.retriever = app.state.vector_store
+
+    logger.info("Serviços prontos. Busca: %s | LLM: %s", settings.retrieval_mode, app.state.llm.provider_label)
     yield
 
 
 app = FastAPI(
     title="KnowledgeHub AI API",
     description="API corporativa de RAG com citação de fontes e auditoria em PostgreSQL.",
-    version="1.2.0",
+    version="1.3.0",
     lifespan=lifespan,
 )
 
@@ -131,6 +138,7 @@ def health_check(request: Request):
             "status": "healthy",
             "chroma_db": "connected",
             "documents_indexed": request.app.state.vector_store.count(),
+            "retrieval_mode": settings.retrieval_mode,
             "llm_provider": request.app.state.llm.provider_label,
         }
     except Exception:
@@ -160,13 +168,13 @@ async def query_knowledge_base(
     request: Request,
     db: AsyncSession = Depends(get_db),
 ):
-    store: ChromaManager = request.app.state.vector_store
+    retriever = request.app.state.retriever  # HybridRetriever ou ChromaManager (RETRIEVAL_MODE)
     llm: LLMService = request.app.state.llm
 
     try:
         # Embedding e chamada ao LLM são síncronos e lentos: rodam numa thread
         # para não bloquear o event loop (e as outras requisições) do FastAPI.
-        chunks = await run_in_threadpool(store.query_similarity, payload.query, payload.top_k)
+        chunks = await run_in_threadpool(retriever.query_similarity, payload.query, payload.top_k)
 
         if chunks:
             answer = await run_in_threadpool(llm.generate_answer, payload.query, chunks)
