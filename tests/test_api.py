@@ -106,6 +106,13 @@ def test_query_repassa_top_k_para_a_busca(make_client, sample_chunks):
     assert main.app.state.vector_store.calls == [("pergunta", 7)]
 
 
+def test_query_usa_top_k_5_por_padrao(make_client, sample_chunks):
+    # valor escolhido pela avaliação com LLM como juiz (Fase 2.3)
+    client = make_client(sample_chunks)
+    client.post("/api/v1/query", json={"query": "pergunta"})
+    assert main.app.state.vector_store.calls == [("pergunta", 5)]
+
+
 def test_query_sem_contexto_nao_chama_o_llm(make_client, session):
     llm = FakeLLM()
     response = make_client(chunks=[], llm=llm).post("/api/v1/query", json={"query": "algo"})

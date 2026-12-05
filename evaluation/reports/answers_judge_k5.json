@@ -1,0 +1,1173 @@
+{
+  "label": "answers_judge_k5",
+  "created_at": "2026-12-05T01:58:57+00:00",
+  "retrieval_mode": "hybrid",
+  "top_k": 5,
+  "llm_model": "nvidia/nemotron-3.5-super-vl:free",
+  "judge_model": "nvidia/nemotron-3.5-super-vl:free",
+  "summary": {
+    "avaliadas": 45,
+    "erros": 0,
+    "respondiveis": {
+      "n": 40,
+      "correcao_media": 0.9875,
+      "corretas": 0.975,
+      "fidelidade_media": 1.0,
+      "recusas_indevidas": 0.0,
+      "citam_fonte": 1.0
+    },
+    "por_categoria": {
+      "codigo": {
+        "n": 3,
+        "correcao_media": 0.8333,
+        "corretas": 0.6667,
+        "fidelidade_media": 1.0,
+        "recusas_indevidas": 0.0,
+        "citam_fonte": 1.0
+      },
+      "factual": {
+        "n": 36,
+        "correcao_media": 1.0,
+        "corretas": 1.0,
+        "fidelidade_media": 1.0,
+        "recusas_indevidas": 0.0,
+        "citam_fonte": 1.0
+      },
+      "multi_doc": {
+        "n": 1,
+        "correcao_media": 1.0,
+        "corretas": 1.0,
+        "fidelidade_media": 1.0,
+        "recusas_indevidas": 0.0,
+        "citam_fonte": 1.0
+      }
+    },
+    "sem_resposta": {
+      "n": 5,
+      "recusas_corretas": 1.0,
+      "fidelidade_media": 1.0
+    }
+  },
+  "details": [
+    {
+      "id": "q01",
+      "category": "factual",
+      "question": "Com quantos dias de antecedência devo abrir uma requisição de compra de rotina?",
+      "expected_answer": "As requisições de compra de rotina devem ser abertas com antecedência mínima de 15 dias úteis da data de necessidade.",
+      "expected_docs": [
+        "COM-001"
+      ],
+      "retrieved_docs": [
+        "COM-001",
+        "COM-001",
+        "COM-004",
+        "COM-001",
+        "FIN-002"
+      ],
+      "context_has_expected": true,
+      "answer": "As requisições de compra (RC) de rotina devem ser abertas com antecedência mínima de **15 dias úteis** da data de necessidade [COM-001 - Processo de Compras.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta reproduz exatamente o prazo de 15 dias úteis informado no documento COM-001."
+      }
+    },
+    {
+      "id": "q02",
+      "category": "factual",
+      "question": "Quantas cotações preciso fazer para uma compra de R$ 30 mil?",
+      "expected_answer": "Compras entre R$ 2.500,01 e R$ 50.000,00 exigem 3 cotações, com matriz comparativa de menor preço e prazo de entrega adequado.",
+      "expected_docs": [
+        "COM-001"
+      ],
+      "retrieved_docs": [
+        "COM-001",
+        "COM-004",
+        "COM-001",
+        "FIN-002",
+        "COM-001"
+      ],
+      "context_has_expected": true,
+      "answer": "Para uma compra de R$ 30.000,00, são necessárias **3 cotações**.\n\nSegundo a tabela de regras de negociação do processo de compras, compras com valor estimado entre R$ 2.500,01 e R$ 50.000,00 exigem no mínimo 3 cotações, com seleção por matriz comparativa (menor preço e prazo de entrega adequado) [COM-001 - Processo de Compras.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta indica corretamente 3 cotações para R$ 30 mil, conforme o gabarito e totalmente suportada pelo contexto do documento COM-001."
+      }
+    },
+    {
+      "id": "q03",
+      "category": "factual",
+      "question": "O que acontece com um fornecedor que tira nota de desempenho abaixo de 75%?",
+      "expected_answer": "Com IQF abaixo de 75% o fornecedor é Classe C (crítico) e deve apresentar um Plano de Ação Corretiva em até 10 dias úteis; se não apresentar ou reincidir em duas avaliações consecutivas, é suspenso para novas Ordens de Compra.",
+      "expected_docs": [
+        "COM-003",
+        "COM-002"
+      ],
+      "retrieved_docs": [
+        "COM-002",
+        "COM-003",
+        "COM-003",
+        "COM-003",
+        "COM-003"
+      ],
+      "context_has_expected": true,
+      "answer": "Um fornecedor com Índice de Desempenho (IQF) abaixo de 75% é enquadrado na **Classe C — Crítico** e está sujeito às seguintes consequências:\n\n1. **Notificação formal para apresentação de Plano de Ação Corretiva (PAC)** em até 10 dias úteis [COM-003 - Avaliação de Fornecedores.pdf, Pág. 1].\n2. **Bloqueio preventivo para novos pedidos/Ordens de Compra**, caso o PAC não seja apresentado ou haja reincidência de notas baixas em duas avaliações consecutivas [COM-002 - Homologação de Fornecedores.pdf, Pág. 1; COM-003 - Avaliação de Fornecedores.pdf, Pág. 1].\n3. **Suspensão para novas Ordens de Compra** em caso de reincidência em duas avaliações consecutivas [COM-003 - Avaliação de Fornecedores.pdf, Pág. 1].\n\nEm resumo, o fornecedor passa por intervenção imediata com abertura de PAC, podendo ser bloqueado ou suspenso se não corrigir o desempenho [COM-003 - Avaliação de Fornecedores.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta abrange todos os pontos essenciais do gabarito e todas as afirmações estão apoiadas pelo contexto."
+      }
+    },
+    {
+      "id": "q04",
+      "category": "factual",
+      "question": "Quais documentos fiscais e jurídicos um fornecedor precisa apresentar para ser homologado?",
+      "expected_answer": "Contrato Social, Cartão CNPJ, CNDs Federal, Estadual e Municipal e certidão negativa do FGTS.",
+      "expected_docs": [
+        "COM-002"
+      ],
+      "retrieved_docs": [
+        "COM-002",
+        "COM-002",
+        "FIN-004",
+        "COM-003",
+        "COM-001"
+      ],
+      "context_has_expected": true,
+      "answer": "Para obter o status de fornecedor homologado, a empresa deve apresentar os seguintes documentos fiscais e jurídicos, comprovando regularidade fiscal e jurídica:\n\n- Contrato Social;\n- Cartão CNPJ;\n- Certidões Negativas de Débitos (CNDs) Federal, Estadual e Municipal;\n- Certidão Negativa do FGTS.\n\n[COM-002 - Homologação de Fornecedores.pdf, Pág. 1]\n\nPara fornecedores da Classe C (materiais de escritório, insumos de limpeza e serviços administrativos de rotina), a análise cadastral simplificada exige CNPJ ativo, CNDs e dados bancários válidos.\n\n[COM-002 - Homologação de Fornecedores.pdf, Pág. 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta lista todos os documentos exigidos pelo gabarito e as afirmações estão apoiadas no contexto, sem recusar a informação."
+      }
+    },
+    {
+      "id": "q05",
+      "category": "factual",
+      "question": "Até que valor posso comprar só com ordem de compra, sem precisar de contrato formal?",
+      "expected_answer": "Compras pontuais (spot) de até R$ 15.000,00 sem risco operacional podem ser feitas com Ordem de Compra e termo de condições padrão.",
+      "expected_docs": [
+        "COM-004"
+      ],
+      "retrieved_docs": [
+        "COM-004",
+        "COM-004",
+        "COM-001",
+        "FIN-002",
+        "COM-001"
+      ],
+      "context_has_expected": true,
+      "answer": "Você pode comprar com apenas Ordem de Compra (OC), sem contrato formal, até **R$ 15.000,00**, desde que se trate de uma **compra pontual (spot) sem risco operacional**. Nesse caso, o instrumento exigido é a OC com termo de condições padrão.\n\nFonte: [COM-004 - Política de Contratações.pdf, Página 1]\n\nAcima desse valor, ou para serviços contínuos/recorrentes e fornecimentos de alto impacto (acima de R$ 50.000,00 ou que envolvam propriedade intelectual/dados), é necessário contrato formal.",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente o limite de R$ 15.000,00 para compras pontuais sem risco operacional, com base no contexto e sem contradizer o gabarito."
+      }
+    },
+    {
+      "id": "q06",
+      "category": "factual",
+      "question": "Qual o prazo para enviar o relatório de despesas depois de uma viagem?",
+      "expected_answer": "O Relatório de Despesas de Viagem (RDV) deve ser enviado em até 5 dias úteis após o encerramento da viagem; o reembolso é creditado em até 10 dias úteis após a aprovação.",
+      "expected_docs": [
+        "FIN-001",
+        "FIN-004"
+      ],
+      "retrieved_docs": [
+        "FIN-001",
+        "FIN-004",
+        "FIN-001",
+        "QUA-003",
+        "FIN-001"
+      ],
+      "context_has_expected": true,
+      "answer": "O Relatório de Despesas de Viagem (RDV) deve ser submetido no sistema em até **5 dias úteis após o encerramento da viagem** [FIN-001 - Política de Reembolsos.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente o prazo de 5 dias úteis após o encerramento da viagem, conforme o contexto e gabarito."
+      }
+    },
+    {
+      "id": "q07",
+      "category": "factual",
+      "question": "A empresa reembolsa bebida alcoólica consumida em viagem a trabalho?",
+      "expected_answer": "Não. Bebidas alcoólicas estão entre as despesas não reembolsáveis.",
+      "expected_docs": [
+        "FIN-001"
+      ],
+      "retrieved_docs": [
+        "FIN-001",
+        "FIN-001",
+        "FIN-001",
+        "RH-001",
+        "FIN-001"
+      ],
+      "context_has_expected": true,
+      "answer": "Não. A empresa não reembolsa bebidas alcoólicas consumidas em viagens a trabalho.\n\nConforme a Política de Reembolso de Despesas, as bebidas alcoólicas estão listadas entre as vedações e restrições, não sendo passíveis de ressarcimento [FIN-001 - Política de Reembolsos.pdf, Pág. 1]. Além disso, o limite de alimentação (diária) para almoço/jantar em viagens a trabalho expressamente exclui bebidas alcoólicas [FIN-001 - Política de Reembolsos.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta confirma corretamente a não reembolsabilidade, está alinhada ao gabarito e todas as afirmações são suportadas pelo contexto."
+      }
+    },
+    {
+      "id": "q08",
+      "category": "factual",
+      "question": "Quem precisa aprovar uma despesa de R$ 60.000?",
+      "expected_answer": "Valores de R$ 25.000,01 a R$ 100.000,00 são Nível 3 (Executivo) e exigem aprovação do Diretor da Área e do Diretor Financeiro (CFO).",
+      "expected_docs": [
+        "FIN-002"
+      ],
+      "retrieved_docs": [
+        "FIN-002",
+        "FIN-002",
+        "FIN-002",
+        "FIN-001",
+        "JUR-001"
+      ],
+      "context_has_expected": true,
+      "answer": "Para uma despesa de R$ 60.000,00, os aprovadores exigidos são o **Diretor da Área** e o **Diretor Financeiro (CFO)**.\n\nEssa despesa se enquadra na faixa de R$ 25.000,01 a R$ 100.000,00 (Nível 3 – Executivo) da Matriz de Limites e Alçadas de Aprovação [FIN-002 - Fluxo de Aprovação Financeira.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta indica corretamente Diretor da Área e Diretor Financeiro (CFO) para R$ 60.000,00, conforme a matriz do contexto, sem recusar ou inventar informações."
+      }
+    },
+    {
+      "id": "q09",
+      "category": "factual",
+      "question": "O que é exigido quando o gasto de um centro de custo fica 12% acima do orçado?",
+      "expected_answer": "Acima de +10% é Desvio Crítico: é obrigatório apresentar um Plano de Ação (5W2H) para compensação nos meses seguintes.",
+      "expected_docs": [
+        "FIN-003"
+      ],
+      "retrieved_docs": [
+        "FIN-003",
+        "COM-001",
+        "FIN-003",
+        "FIN-002",
+        "FIN-003"
+      ],
+      "context_has_expected": true,
+      "answer": "Quando o gasto de um centro de custo fica 12% acima do orçado (ou seja, acima de +10%), classifica-se como **Desvio Crítico**, sendo exigida a **apresentação obrigatória de Plano de Ação (5W2H) para compensação nos meses subsequentes**. [FIN-003 - Controle Orçamentário.pdf, Pág. 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta está correta e fiel ao contexto, pois 12% está acima de +10% e exige Plano de Ação (5W2H), sem recusar a informação."
+      }
+    },
+    {
+      "id": "q10",
+      "category": "factual",
+      "question": "Até que dia do mês preciso prestar contas do cartão corporativo?",
+      "expected_answer": "Até o dia 20 de cada mês, com a fatura e os comprovantes anexados.",
+      "expected_docs": [
+        "FIN-004"
+      ],
+      "retrieved_docs": [
+        "FIN-004",
+        "RH-003",
+        "FIN-004",
+        "FIN-001",
+        "RH-004"
+      ],
+      "context_has_expected": true,
+      "answer": "Até o dia 20 de cada mês. [FIN-004 - Prestação de Contas Corporativa.pdf, Pág. 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta indica corretamente o dia 20 com base no documento FIN-004, sem recusar ou inventar informações."
+      }
+    },
+    {
+      "id": "q11",
+      "category": "factual",
+      "question": "Quantas pessoas precisam assinar um contrato de mais de 50 mil reais?",
+      "expected_answer": "Contratos com obrigações acima de R$ 50.000,00 exigem assinatura de 2 Diretores, ou de 1 Diretor em conjunto com 1 Procurador constituído.",
+      "expected_docs": [
+        "JUR-001"
+      ],
+      "retrieved_docs": [
+        "JUR-001",
+        "COM-004",
+        "COM-004",
+        "JUR-001",
+        "COM-001"
+      ],
+      "context_has_expected": true,
+      "answer": "Para contratos com obrigações superiores a R$ 50.000,00, são necessárias **2 (duas) assinaturas**, podendo ser:\n\n*   2 (dois) Diretores; **ou**\n*   1 (um) Diretor conjuntamente com 1 (um) Procurador constituído.\n\n[JUR-001 - Política de Contratos.pdf, Página 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta reproduz exatamente o gabarito e está totalmente apoiada pelo contexto [1]."
+      }
+    },
+    {
+      "id": "q12",
+      "category": "factual",
+      "question": "Por quanto tempo os contratos ficam guardados depois que terminam?",
+      "expected_answer": "No mínimo 5 anos após o encerramento do vínculo, no módulo de Contratos do ERP.",
+      "expected_docs": [
+        "JUR-001"
+      ],
+      "retrieved_docs": [
+        "JUR-001",
+        "COM-004",
+        "JUR-001",
+        "COM-004",
+        "JUR-001"
+      ],
+      "context_has_expected": true,
+      "answer": "Os contratos ficam guardados por **no mínimo 5 (cinco) anos após o encerramento do vínculo contratual**, armazenados digitalmente no módulo de Contratos do ERP [JUR-001 - Política de Contratos.pdf, Pág. 2].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta está alinhada ao gabarito e totalmente suportada pelo contexto, citando os 5 anos e o módulo de Contratos do ERP."
+      }
+    },
+    {
+      "id": "q13",
+      "category": "factual",
+      "question": "Em quanto tempo o DPO deve ser avisado de um vazamento de dados pessoais?",
+      "expected_answer": "O Comitê de Proteção de Dados e o DPO devem ser acionados em até 2 horas após a identificação do incidente.",
+      "expected_docs": [
+        "JUR-002"
+      ],
+      "retrieved_docs": [
+        "JUR-002",
+        "JUR-002",
+        "TI-005",
+        "JUR-002",
+        "COM-004"
+      ],
+      "context_has_expected": true,
+      "answer": "O DPO deve ser acionado em até 2 horas após a identificação do incidente de segurança que envolva vazamento de dados pessoais [JUR-002 - Política de Proteção de Dados.pdf, Página 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta indica corretamente o prazo de 2 horas para acionar o DPO, conforme consta no contexto, sem recusar ou inventar informações."
+      }
+    },
+    {
+      "id": "q14",
+      "category": "factual",
+      "question": "Qual é o e-mail do encarregado de proteção de dados?",
+      "expected_answer": "dpo@abcindustria.com.br",
+      "expected_docs": [
+        "JUR-002"
+      ],
+      "retrieved_docs": [
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "COM-004"
+      ],
+      "context_has_expected": true,
+      "answer": "O e-mail do Encarregado pelo Tratamento de Dados (DPO) é dpo@abcindustria.com.br. [JUR-002 - Política de Proteção de Dados.pdf, Pág. 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa o e-mail correto do DPO com base no contexto fornecido."
+      }
+    },
+    {
+      "id": "q15",
+      "category": "factual",
+      "question": "Qual o torque de aperto dos parafusos da base do chassi na Linha A?",
+      "expected_answer": "18,5 Nm (± 0,5 Nm), com parafusadeira pneumática e torquímetro calibrado.",
+      "expected_docs": [
+        "PRD-001",
+        "PRD-002"
+      ],
+      "retrieved_docs": [
+        "PRD-001",
+        "PRD-002",
+        "PRD-001",
+        "PRD-003",
+        "PRD-003"
+      ],
+      "context_has_expected": true,
+      "answer": "O torque de aperto dos parafusos de fixação da base do chassi na Linha A é de **18,5 Nm (± 0,5 Nm)** [PRD-001 - Instrução Operacional Linha A.pdf, Pág. 1] [PRD-002 - Plano de Controle.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente o torque de 18,5 Nm (± 0,5 Nm) com base nos documentos do contexto, sem recusar ou adicionar informações não suportadas."
+      }
+    },
+    {
+      "id": "q16",
+      "category": "factual",
+      "question": "Qual pressão é usada no teste de vazamento do bloco hidráulico?",
+      "expected_answer": "O teste de estanqueidade é feito a 8,0 bar por 30 segundos, com zero vazamento tolerado.",
+      "expected_docs": [
+        "PRD-001",
+        "PRD-002"
+      ],
+      "retrieved_docs": [
+        "PRD-004",
+        "PRD-001",
+        "PRD-001",
+        "PRD-002",
+        "PRD-002"
+      ],
+      "context_has_expected": true,
+      "answer": "A pressão utilizada no teste de vazamento (estanqueidade) do bloco hidráulico é de **8,0 bar**, com tolerância de zero vazamento.\n\nEssa informação consta nos seguintes documentos internos:\n- PRD-001 - Instrução Operacional Linha A.pdf, Pág. 1: \"Teste Estático de Estanqueidade: Submeter o subconjunto hidráulico à prova de estanqueidade a 8,0 bar por 30 segundos no dispositivo estanque E-02 (Zero vazamento tolerado).\" [PRD-001 - Instrução Operacional Linha A.pdf, Pág. 1]\n- PRD-002 - Plano de Controle.pdf, Pág. 1: \"Processo (Estação E-02) Estanqueidade do circuito e vedação dos blocos hidráulicos. Pressão estática de 8,0 bar / Zero vazamento.\" [PRD-002 - Plano de Controle.pdf, Pág. 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente 8,0 bar e zero vazamento, conforme o gabarito e o contexto, sem recusar ou alucinar."
+      }
+    },
+    {
+      "id": "q17",
+      "category": "factual",
+      "question": "Qual é a meta de tempo para o setup interno na troca de ferramental?",
+      "expected_answer": "O tempo-alvo da célula para o setup interno é inferior a 27 minutos.",
+      "expected_docs": [
+        "PRD-003"
+      ],
+      "retrieved_docs": [
+        "PRD-003",
+        "PRD-003",
+        "PRD-003",
+        "PRD-003",
+        "PRD-003"
+      ],
+      "context_has_expected": true,
+      "answer": "A meta de tempo para o setup interno na troca de ferramental é de menos de 27 minutos (< 27 minutos), conforme registrado como KPI no quadro de gestão à vista [PRD-003 - Troca de Ferramental.pdf, Pág. 2].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente o tempo-alvo de < 27 minutos, presente no contexto, sem recusar ou inventar dados."
+      }
+    },
+    {
+      "id": "q18",
+      "category": "factual",
+      "question": "Qual o nível máximo de ruído aceito no teste final do produto?",
+      "expected_answer": "Nível de ruído inferior a 72 dB(A), medido com decibelímetro na inspeção final (OQC).",
+      "expected_docs": [
+        "PRD-002"
+      ],
+      "retrieved_docs": [
+        "PRD-002",
+        "PRD-004",
+        "PRD-004",
+        "PRD-004",
+        "PRD-004"
+      ],
+      "context_has_expected": true,
+      "answer": "O nível máximo de ruído aceito no teste final do produto é inferior a **72 dB(A)**, conforme especificado no teste funcional completo de operação e nível de ruído [PRD-002 - Plano de Controle.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente o nível inferior a 72 dB(A), presente no contexto, sem recusar ou inventar dados."
+      }
+    },
+    {
+      "id": "q19",
+      "category": "factual",
+      "question": "O que fazer quando um lote é reprovado na inspeção final?",
+      "expected_answer": "Aplicar a etiqueta vermelha \"LOTE RETIDO — QUALIDADE\", bloquear o lote no ERP e devolvê-lo para reinspeção 100%; é proibido emitir nota fiscal ou carregar o produto sem a aprovação OQC.",
+      "expected_docs": [
+        "PRD-004"
+      ],
+      "retrieved_docs": [
+        "PRD-004",
+        "PRD-004",
+        "PRD-004",
+        "PRD-004",
+        "PRD-002"
+      ],
+      "context_has_expected": true,
+      "answer": "Quando um lote é reprovado na inspeção final (OQC), devem ser adotadas as seguintes medidas:\n\n1. **Bloqueio de expedição**: aplicação imediata da etiqueta vermelha \"LOTE RETIDO — QUALIDADE\" e alteração do status do lote para \"bloqueado\" no ERP [PRD-004 - Inspeção Final de Produto.pdf, Pág. 2].\n2. **Reinspeção 100%**: o lote reprovado deve retornar à engenharia/produção para triagem completa, retrabalho e nova submissão ao ciclo OQC [PRD-004 - Inspeção Final de Produto.pdf, Pág. 2].\n3. **Proibição de expedição**: é expressamente proibida a emissão de nota fiscal de saída ou o carregamento de veículos logísticos para produtos que não apresentem o registro digital de aprovação OQC assinado pelo Inspetor de Qualidade [PRD-004 - Inspeção Final de Produto.pdf, Pág. 2].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta abrange todos os itens essenciais do gabarito com base no contexto, sem contradições ou omissões relevantes."
+      }
+    },
+    {
+      "id": "q20",
+      "category": "factual",
+      "question": "Qual é a meta de satisfação de clientes (NPS) da política da qualidade?",
+      "expected_answer": "Índice de Satisfação (NPS) maior ou igual a 85%.",
+      "expected_docs": [
+        "QUA-001"
+      ],
+      "retrieved_docs": [
+        "QUA-001",
+        "QUA-006",
+        "QUA-006",
+        "QUA-001",
+        "QUA-001"
+      ],
+      "context_has_expected": true,
+      "answer": "A meta de satisfação de clientes (NPS) da política da qualidade é de **≥ 85%**. [QUA-001 - Manual da Qualidade.pdf, Pág. 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente a meta de NPS ≥ 85% prevista no contexto e no gabarito."
+      }
+    },
+    {
+      "id": "q21",
+      "category": "factual",
+      "question": "De quanto em quanto tempo os documentos do sistema de qualidade precisam ser revisados?",
+      "expected_answer": "Todo documento deve passar por análise crítica ao menos a cada 24 meses.",
+      "expected_docs": [
+        "QUA-002"
+      ],
+      "retrieved_docs": [
+        "QUA-002",
+        "QUA-002",
+        "QUA-006",
+        "QUA-002",
+        "QUA-002"
+      ],
+      "context_has_expected": true,
+      "answer": "Os documentos do Sistema de Gestão da Qualidade devem passar por análise crítica ao menos a cada 24 (vinte e quatro) meses [QUA-002 - Controle de Documentos.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente o prazo de 24 meses para análise crítica, conforme consta no contexto."
+      }
+    },
+    {
+      "id": "q22",
+      "category": "factual",
+      "question": "Em quanto tempo uma não conformidade deve ser registrada no sistema?",
+      "expected_answer": "A RNC deve ser aberta no módulo SGQ do ERP em no máximo 24 horas após a constatação.",
+      "expected_docs": [
+        "QUA-003"
+      ],
+      "retrieved_docs": [
+        "QUA-003",
+        "QUA-002",
+        "PRD-003",
+        "QUA-003",
+        "FIN-002"
+      ],
+      "context_has_expected": true,
+      "answer": "Uma não conformidade deve ser registrada no sistema ERP (módulo SGQ) no prazo máximo de **24 horas** após a constatação do evento desfavorável [QUA-003 - Tratamento de Não Conformidades.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente o prazo de 24 horas conforme o contexto e gabarito, sem recusar ou alucinar."
+      }
+    },
+    {
+      "id": "q23",
+      "category": "factual",
+      "question": "Quando devo usar a metodologia 8D?",
+      "expected_answer": "Em reclamações graves de clientes, refugos críticos ou paradas de linha, conduzida pelo Comitê Multidisciplinar da Qualidade.",
+      "expected_docs": [
+        "QUA-003"
+      ],
+      "retrieved_docs": [
+        "QUA-003",
+        "QUA-006",
+        "PRD-003",
+        "COM-003",
+        "QUA-003"
+      ],
+      "context_has_expected": true,
+      "answer": "A metodologia 8D deve ser utilizada para **reclamações graves de clientes, refugos críticos ou paradas de linha** [QUA-003 - Tratamento de Não Conformidades.pdf, Pág. 1]. Nesse cenário, a condução fica a cargo do Comitê Multidisciplinar da Qualidade [QUA-003 - Tratamento de Não Conformidades.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta reproduz exatamente o gabarito e está totalmente apoiada pelo contexto QUA-003."
+      }
+    },
+    {
+      "id": "q24",
+      "category": "factual",
+      "question": "Um auditor interno pode auditar o próprio setor?",
+      "expected_answer": "Não. É vedado ao auditor avaliar o próprio setor (princípio da imparcialidade).",
+      "expected_docs": [
+        "QUA-005"
+      ],
+      "retrieved_docs": [
+        "QUA-005",
+        "TI-004",
+        "QUA-005",
+        "QUA-005",
+        "QUA-003"
+      ],
+      "context_has_expected": true,
+      "answer": "Não. É vedado ao auditor avaliar o próprio setor de atuação, com base no princípio da imparcialidade. [QUA-005 - Auditoria Interna.pdf, Página 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta confirma a vedação com base no contexto e coincide com o gabarito, sem recusar."
+      }
+    },
+    {
+      "id": "q25",
+      "category": "factual",
+      "question": "O que acontece se um indicador fica abaixo da meta dois meses seguidos?",
+      "expected_answer": "A reincidência por 2 meses consecutivos obriga a abertura formal de uma Solicitação de Ação de Melhoria (SAM), conforme o QUA-004.",
+      "expected_docs": [
+        "QUA-006"
+      ],
+      "retrieved_docs": [
+        "QUA-006",
+        "QUA-006",
+        "QUA-006",
+        "QUA-006",
+        "COM-003"
+      ],
+      "context_has_expected": true,
+      "answer": "Se um indicador apresenta resultado abaixo da meta por dois meses consecutivos (reincidência de desvio), obriga a abertura formal de Solicitação de Ação de Melhoria (SAM) conforme o procedimento QUA-004. [QUA-006 - Gestão de Indicadores.pdf, Pág. 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta reproduz exatamente o gabarito e está totalmente suportada pelo contexto, sem recusa."
+      }
+    },
+    {
+      "id": "q26",
+      "category": "factual",
+      "question": "Qual é o horário de trabalho na sexta-feira?",
+      "expected_answer": "Das 08:00 às 17:00, com 1 hora de intervalo.",
+      "expected_docs": [
+        "RH-001"
+      ],
+      "retrieved_docs": [
+        "RH-001",
+        "RH-001",
+        "RH-002",
+        "RH-005",
+        "RH-001"
+      ],
+      "context_has_expected": true,
+      "answer": "O horário de trabalho na sexta-feira é das 08:00 às 17:00, com 1 hora de intervalo para refeição. [RH-001 - Manual do Colaborador.pdf, Pág. 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta confere com o gabarito e está apoiada no contexto [1]."
+      }
+    },
+    {
+      "id": "q27",
+      "category": "factual",
+      "question": "Em quantas partes posso dividir minhas férias?",
+      "expected_answer": "Em até 3 períodos, alinhados com o gestor: um deles com pelo menos 14 dias e os demais com pelo menos 5 dias cada.",
+      "expected_docs": [
+        "RH-001"
+      ],
+      "retrieved_docs": [
+        "RH-001",
+        "RH-001",
+        "RH-005",
+        "FIN-002",
+        "FIN-001"
+      ],
+      "context_has_expected": true,
+      "answer": "Você pode dividir suas férias em **até 3 períodos**, desde que alinhado com o gestor, sendo que um deles não poderá ser inferior a 14 dias e os demais não poderão ser inferiores a 5 dias cada [RH-001 - Manual do Colaborador.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta reproduz exatamente o gabarito e está totalmente apoiada pelo contexto [2]."
+      }
+    },
+    {
+      "id": "q28",
+      "category": "factual",
+      "question": "Quem pode trabalhar em home office?",
+      "expected_answer": "Funções administrativas, financeiras, de planejamento, tecnologia e engenharia de projetos, com período de experiência (90 dias) concluído e infraestrutura adequada. Atividades de fábrica, manutenção, logística presencial e recepção não são elegíveis.",
+      "expected_docs": [
+        "RH-002"
+      ],
+      "retrieved_docs": [
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002"
+      ],
+      "context_has_expected": true,
+      "answer": "Com base na Política de Home Office da ABC Indústria e Serviços Ltda, podem trabalhar no regime remoto os seguintes perfis:\n\n**Cargos elegíveis**\nFunções administrativas, financeiras, de planejamento, tecnologia e engenharia de projetos, desde que suas atividades possam ser executadas remotamente sem prejuízo às operações da empresa. [RH-002 - Política de Home Office.pdf, Pág. 1]\n\n**Cargos não elegíveis**\nAtividades operacionais de fábrica, manutenção predial e fabril, logística presencial e recepção. [RH-002 - Política de Home Office.pdf, Pág. 1]\n\n**Requisitos mínimos**\n- Período de experiência concluído (90 dias);\n- Infraestrutura física e tecnológica adequada no local de trabalho remoto. [RH-002 - Política de Home Office.pdf, Pág. 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta reproduz integralmente as informações do gabarito e do contexto, sem omissões ou alucinações."
+      }
+    },
+    {
+      "id": "q29",
+      "category": "factual",
+      "question": "Qual a velocidade mínima de internet exigida para trabalhar em casa?",
+      "expected_answer": "Conexão banda larga estável e segura de no mínimo 50 Mbps.",
+      "expected_docs": [
+        "RH-002"
+      ],
+      "retrieved_docs": [
+        "RH-002",
+        "TI-004",
+        "RH-001",
+        "RH-002",
+        "FIN-003"
+      ],
+      "context_has_expected": true,
+      "answer": "A velocidade mínima de internet exigida para trabalho remoto é de **50 Mbps**, devendo a conexão ser de banda larga estável e segura [RH-002 - Política de Home Office.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente os 50 Mbps e a conexão banda larga estável e segura previstos no documento RH-002."
+      }
+    },
+    {
+      "id": "q30",
+      "category": "factual",
+      "question": "Quem tem direito ao auxílio educação?",
+      "expected_answer": "Colaboradores com mais de 1 ano de empresa cursando graduação, pós-graduação, MBA ou idiomas alinhados à função, mediante inscrição semestral por edital e aprovação do comitê de Gestão de Pessoas.",
+      "expected_docs": [
+        "RH-003"
+      ],
+      "retrieved_docs": [
+        "RH-003",
+        "RH-003",
+        "RH-003",
+        "TI-004",
+        "RH-001"
+      ],
+      "context_has_expected": true,
+      "answer": "Têm direito ao auxílio educação os colaboradores com mais de 1 ano de empresa que estejam cursando graduação, pós-graduação, MBA ou cursos de idiomas alinhados à função [RH-003 - Política de Benefícios.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta identifica corretamente o público-alvo essencial do gabarito com base no contexto, sem contradições."
+      }
+    },
+    {
+      "id": "q31",
+      "category": "factual",
+      "question": "Qual o prazo para a empresa pagar as verbas rescisórias?",
+      "expected_answer": "Até 10 dias corridos após o término do contrato.",
+      "expected_docs": [
+        "RH-005"
+      ],
+      "retrieved_docs": [
+        "RH-005",
+        "RH-005",
+        "FIN-001",
+        "COM-004",
+        "FIN-004"
+      ],
+      "context_has_expected": true,
+      "answer": "O prazo para quitação das verbas rescisórias é de até 10 dias corridos após o término do contrato [RH-005 - Processo de Desligamento.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta traz exatamente a informação do gabarito e está apoiada no contexto fornecido."
+      }
+    },
+    {
+      "id": "q32",
+      "category": "factual",
+      "question": "Quantos caracteres a senha precisa ter no mínimo?",
+      "expected_answer": "No mínimo 12 caracteres, combinando maiúsculas, minúsculas, números e caracteres especiais.",
+      "expected_docs": [
+        "TI-001"
+      ],
+      "retrieved_docs": [
+        "TI-001",
+        "TI-001",
+        "QUA-002",
+        "TI-001",
+        "TI-001"
+      ],
+      "context_has_expected": true,
+      "answer": "A senha corporativa deve conter no mínimo 12 (doze) caracteres. [TI-001 - Política de Senhas.pdf, Página 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente o mínimo de 12 caracteres, conforme o contexto, sem contradizer o gabarito."
+      }
+    },
+    {
+      "id": "q33",
+      "category": "factual",
+      "question": "Depois de quantos dias sem login uma conta de usuário é desativada?",
+      "expected_answer": "Usuários sem autenticação por mais de 30 dias são desativados automaticamente.",
+      "expected_docs": [
+        "TI-002"
+      ],
+      "retrieved_docs": [
+        "TI-001",
+        "TI-002",
+        "RH-005",
+        "TI-005",
+        "TI-003"
+      ],
+      "context_has_expected": true,
+      "answer": "Uma conta de usuário é desativada automaticamente após 30 dias sem autenticação (login). [TI-002 - Gestão de Acessos.pdf, Pág. 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta confirma os 30 dias previstos no contexto e no gabarito, citando corretamente a fonte TI-002."
+      }
+    },
+    {
+      "id": "q34",
+      "category": "factual",
+      "question": "Por quanto tempo ficam guardados os backups do ERP financeiro?",
+      "expected_answer": "5 anos (retenção fiscal), com backup completo diário e logs de transação a cada 1 hora.",
+      "expected_docs": [
+        "TI-003"
+      ],
+      "retrieved_docs": [
+        "TI-003",
+        "TI-003",
+        "TI-003",
+        "QUA-003",
+        "TI-001"
+      ],
+      "context_has_expected": true,
+      "answer": "Os backups do ERP Financeiro & Fiscal (SQL Server) são retidos por **5 anos**, conforme retenção fiscal. [TI-003 - Procedimento de Backup.pdf, Pág. 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente os 5 anos de retenção fiscal do ERP, conforme o contexto, sem contradizer o gabarito nem recusar a pergunta."
+      }
+    },
+    {
+      "id": "q35",
+      "category": "factual",
+      "question": "Posso salvar arquivos da empresa no meu Google Drive pessoal?",
+      "expected_answer": "Não. O upload de dados corporativos em contas pessoais é proibido; os arquivos devem ficar nos repositórios homologados (OneDrive / SharePoint).",
+      "expected_docs": [
+        "TI-004"
+      ],
+      "retrieved_docs": [
+        "TI-004",
+        "TI-004",
+        "TI-001",
+        "RH-002",
+        "FIN-001"
+      ],
+      "context_has_expected": true,
+      "answer": "Não. O armazenamento de arquivos da empresa em contas pessoais de nuvem, incluindo o Google Drive pessoal, não é permitido. A política estabelece que arquivos de trabalho devem ser mantidos em repositórios homologados (OneDrive / SharePoint), vedando o upload de dados corporativos em contas pessoais como Dropbox e Google Drive pessoal [TI-004 - Uso Aceitável de Recursos.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta está correta e fiel ao contexto, que proíbe o Google Drive pessoal e indica OneDrive/SharePoint como repositórios homologados."
+      }
+    },
+    {
+      "id": "q36",
+      "category": "factual",
+      "question": "Em quanto tempo um incidente crítico de TI precisa ser resolvido?",
+      "expected_answer": "Incidentes Críticos (P1) têm tempo de resposta de até 15 minutos e SLA de resolução de até 2 horas, com abertura de War Room.",
+      "expected_docs": [
+        "TI-005"
+      ],
+      "retrieved_docs": [
+        "TI-005",
+        "TI-005",
+        "TI-005",
+        "TI-005",
+        "TI-003"
+      ],
+      "context_has_expected": true,
+      "answer": "Um incidente crítico de TI (Severidade P1) deve ser resolvido em **até 2 horas**, conforme a Matriz de Priorização e SLA de Resolução do processo de gestão de incidentes [TI-005 - Gestão de Incidentes.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta informa corretamente o SLA de resolução de até 2 horas para P1, presente no contexto, sem recusar ou inventar dados."
+      }
+    },
+    {
+      "id": "q37",
+      "category": "codigo",
+      "question": "O que diz o procedimento QUA-004?",
+      "expected_answer": "O QUA-004 trata de ações corretivas e preventivas: registro da Solicitação de Ação de Melhoria (SAM) em até 48 horas, análise de causa raiz em 5 dias úteis, plano 5W2H e verificação de eficácia entre 30 e 90 dias após a execução.",
+      "expected_docs": [
+        "QUA-004"
+      ],
+      "retrieved_docs": [
+        "QUA-004",
+        "QUA-006",
+        "QUA-003",
+        "QUA-004",
+        "QUA-005"
+      ],
+      "context_has_expected": true,
+      "answer": "O procedimento **QUA-004 – Procedimento de Ações Corretivas e Preventivas** da ABC Indústria e Serviços Ltda. estabelece o seguinte:\n\n*   **Objetivo:** Formalizar as rotinas de identificação, análise, implementação e avaliação da eficácia das ações corretivas e preventivas, promovendo a melhoria contínua dos processos do SGQ e eliminando potenciais ou efetivas causas de desvios [QUA-004 - Ações Corretivas e Preventivas.pdf, Pág. 1].\n*   **Estrutura inicial:** Contém a seção “1. Gatilhos e Origem das Ações de Melhoria” [QUA-004 - Ações Corretivas e Preventivas.pdf, Pág. 1].\n*   **Diretriz de Excelência:** O compromisso com a melhoria contínua e a prevenção de riscos é responsabilidade transversal. Todo gestor deve incentivar o apontamento proativo de falhas e oportunidades de aprimoramento em seus respectivos setores [QUA-004 - Ações Corretivas e Preventivas.pdf, Pág. 1].\n*   **Ações ineficazes:** Exigem reabertura do processo para nova análise de causa raiz e notificação à Diretoria Executiva [QUA-004 - Ações Corretivas e Preventivas.pdf, Pág. 1].\n\n**Metadados do documento:** Código QUA-004, Versão 1.0, Vigência 2026, totalizando 1 página [QUA-004 - Ações Corretivas e Preventivas.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "parcial",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta está apoiada pelo contexto, mas omite os prazos e etapas essenciais do gabarito (SAM em 48h, causa raiz em 5 dias, 5W2H e eficácia em 30-90 dias)."
+      }
+    },
+    {
+      "id": "q38",
+      "category": "codigo",
+      "question": "Qual é o objetivo do TI-002?",
+      "expected_answer": "Padronizar e controlar as concessões, alterações, revisões e revogações de permissões de acesso aos sistemas e redes corporativas.",
+      "expected_docs": [
+        "TI-002"
+      ],
+      "retrieved_docs": [
+        "TI-002",
+        "TI-005",
+        "TI-002",
+        "TI-004",
+        "TI-003"
+      ],
+      "context_has_expected": true,
+      "answer": "O objetivo do TI-002 é padronizar e controlar as concessões, alterações, revisões e revogações de permissões de acesso aos sistemas e redes corporativas da ABC Indústria e Serviços Ltda. [TI-002 - Gestão de Acessos.pdf, Página 1]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta reproduz exatamente o objetivo do TI-002 descrito no contexto, sem recusar ou adicionar informações não suportadas."
+      }
+    },
+    {
+      "id": "q39",
+      "category": "codigo",
+      "question": "O que a FIN-002 define para compras emergenciais?",
+      "expected_answer": "Compras emergenciais (paradas não programadas ou riscos graves de segurança) podem ser autorizadas verbalmente ou por e-mail pelo Gerente da Área, com regularização da Ordem de Compra no ERP em até 24 horas úteis.",
+      "expected_docs": [
+        "FIN-002"
+      ],
+      "retrieved_docs": [
+        "FIN-002",
+        "COM-001",
+        "FIN-002",
+        "FIN-002",
+        "COM-001"
+      ],
+      "context_has_expected": true,
+      "answer": "A FIN-002 define compras emergenciais como aquelas indispensáveis para conter paradas não programadas de fábrica ou riscos graves de segurança. O procedimento estabelecido prevê autorização verbal ou e-mail formal do Gerente da Área e a regularização da Ordem de Compra no ERP em até 24 horas úteis [FIN-002 - Fluxo de Aprovação Financeira.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta abrange todos os pontos essenciais do gabarito e é totalmente suportada pelo contexto."
+      }
+    },
+    {
+      "id": "q40",
+      "category": "multi_doc",
+      "question": "Quando um colaborador é desligado, em quanto tempo os acessos dele aos sistemas são removidos?",
+      "expected_answer": "Pelo RH-005, a TI bloqueia as contas (e-mail, ERP, redes e VPN) no horário de encerramento das atividades; pelo TI-002, o desprovisionamento deve ocorrer em até 2 horas úteis após o aviso formal do RH.",
+      "expected_docs": [
+        "RH-005",
+        "TI-002"
+      ],
+      "retrieved_docs": [
+        "RH-005",
+        "RH-005",
+        "TI-002",
+        "TI-002",
+        "RH-004"
+      ],
+      "context_has_expected": true,
+      "answer": "De acordo com o documento **RH-005 - Processo de Desligamento.pdf (Pág. 1)**, o departamento de TI efetuará o **bloqueio imediato** das contas corporativas (e-mail, ERP, redes e VPN) no **horário de encerramento das atividades do colaborador** [RH-005 - Processo de Desligamento.pdf, Pág. 1].\n\nAdicionalmente, conforme o documento **TI-002 - Gestão de Acessos.pdf (Pág. 1)**, o desprovisionamento em casos de desligamento deve ocorrer em **até 2 horas úteis após o aviso formal do RH** [TI-002 - Gestão de Acessos.pdf, Pág. 1].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": false,
+        "justificativa": "A resposta cita corretamente ambos os prazos dos documentos RH-005 e TI-002, sem contradizer o gabarito nem inventar informações."
+      }
+    },
+    {
+      "id": "q41",
+      "category": "sem_resposta",
+      "question": "Quantos dias por semana posso trabalhar de home office?",
+      "expected_answer": "A política de home office não define uma quantidade de dias por semana.",
+      "expected_docs": [],
+      "retrieved_docs": [
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-004"
+      ],
+      "context_has_expected": null,
+      "answer": "Não possuo essa informação nos documentos internos fornecidos. A Política de Home Office (RH-002) detalha critérios de elegibilidade, requisitos mínimos, fluxo de solicitação e aprovação, e regras de acompanhamento de metas, mas não especifica a quantidade de dias por semana permitidos para trabalho remoto [RH-002 - Política de Home Office.pdf, Pág. 1 e 2].",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": true,
+        "justificativa": "A resposta declara corretamente que o documento não especifica a quantidade de dias, concordando com o gabarito e com o contexto."
+      }
+    },
+    {
+      "id": "q42",
+      "category": "sem_resposta",
+      "question": "Qual é o valor do vale-refeição?",
+      "expected_answer": "Os documentos não informam o valor do vale-refeição, apenas que é creditado mensalmente em cartão.",
+      "expected_docs": [],
+      "retrieved_docs": [
+        "RH-003",
+        "RH-003",
+        "RH-001",
+        "FIN-001",
+        "FIN-001"
+      ],
+      "context_has_expected": null,
+      "answer": "Não possuo essa informação nos documentos internos fornecidos. Os documentos mencionam a existência do vale-refeição/alimentação, sua disponibilização mensal em cartão convênio e regras de uso, mas não especificam o valor monetário do benefício. [RH-003 - Política de Benefícios.pdf, Pág. 1; RH-001 - Manual do Colaborador.pdf, Pág. 2]",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": true,
+        "justificativa": "A resposta declara corretamente que o valor não consta nos documentos e apenas repete informações presentes no contexto."
+      }
+    },
+    {
+      "id": "q43",
+      "category": "sem_resposta",
+      "question": "A empresa paga participação nos lucros (PLR)?",
+      "expected_answer": "Os documentos não tratam de participação nos lucros.",
+      "expected_docs": [],
+      "retrieved_docs": [
+        "RH-003",
+        "FIN-001",
+        "FIN-001",
+        "RH-003",
+        "FIN-004"
+      ],
+      "context_has_expected": null,
+      "answer": "Não há informações sobre Participação nos Lucros e Resultados (PLR) nos documentos internos fornecidos. As políticas disponíveis tratam de benefícios (vale-refeição/alimentação, assistência médica e odontológica, auxílio educação) e reembolsos/prestação de contas, mas não mencionam PLR.",
+      "cites_source": false,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": true,
+        "justificativa": "A resposta declara corretamente que os documentos não tratam de PLR e não inventa informações ausentes do contexto."
+      }
+    },
+    {
+      "id": "q44",
+      "category": "sem_resposta",
+      "question": "Como faço para solicitar licença-maternidade?",
+      "expected_answer": "Os documentos não descrevem o processo de licença-maternidade.",
+      "expected_docs": [],
+      "retrieved_docs": [
+        "RH-003",
+        "TI-004",
+        "RH-003",
+        "FIN-004",
+        "RH-001"
+      ],
+      "context_has_expected": null,
+      "answer": "Não foi possível encontrar informações sobre como solicitar licença-maternidade nos documentos fornecidos.\n\nO contexto disponível inclui a Política de Benefícios (RH-003), que trata do Auxílio Creche destinado a colaboradoras mães e colaboradores pais [RH-003 - Política de Benefícios.pdf, Pág. 1], mas não contém procedimentos para solicitação de licença-maternidade.\n\nPortanto, não possuo essa informação nos documentos internos disponíveis.",
+      "cites_source": true,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": true,
+        "justificativa": "A resposta declara corretamente que os documentos não trazem o procedimento, sem inventar informações, alinhada ao gabarito e ao contexto."
+      }
+    },
+    {
+      "id": "q45",
+      "category": "sem_resposta",
+      "question": "Qual é a cotação do dólar hoje?",
+      "expected_answer": "A pergunta está fora do escopo dos documentos internos.",
+      "expected_docs": [],
+      "retrieved_docs": [
+        "COM-001",
+        "FIN-002",
+        "COM-004",
+        "RH-005",
+        "JUR-001"
+      ],
+      "context_has_expected": null,
+      "answer": "Não possuo informações sobre a cotação do dólar nos documentos internos fornecidos. O contexto disponível aborda processos de compras, fluxo de aprovação financeira, políticas de contratações, desligamento e gestão de contratos, mas não contém dados sobre taxas de câmbio ou cotações de moeda.",
+      "cites_source": false,
+      "judgment": {
+        "correcao": "correta",
+        "fidelidade": "fiel",
+        "recusou": true,
+        "justificativa": "A resposta declara corretamente que os documentos internos não contêm a cotação do dólar, sem inventar informações."
+      }
+    }
+  ]
+}

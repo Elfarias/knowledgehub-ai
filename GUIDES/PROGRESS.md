@@ -4,7 +4,7 @@
 
 * **Status Atual:** MVP consolidado — Fases 1 a 7 + Fase 1.5 (consolidação) concluídas.
 * **Última Atualização:** 04/12/2026.
-* **Próxima Etapa:** Fase 2.3 — Avaliação automatizada das respostas (LLM as a Judge).
+* **Próxima Etapa:** Fase 2.4 — Fallback e autocorreção.
 
 ## 2. Histórico de Entregas Realizadas
 
@@ -60,6 +60,14 @@
 * [x] API usa a busca híbrida por padrão (`RETRIEVAL_MODE=hybrid`; `dense` volta à busca vetorial pura). `/health` informa o modo.
 * [x] Avaliação com `--mode dense|sparse|hybrid`: a híbrida chegou a Hit@1 95%, Hit@3 100%, MRR 0,975 (densa: 90% / 98% / 0,940).
 
+### Sprint 7 — Fase 2.3: Avaliação das Respostas (LLM como Juiz)
+* Status: **Concluída em 04/12/2026**
+* [x] `evaluation/judge.py`: prompt do juiz (correção, fidelidade, recusa), leitura tolerante do JSON e métricas agregadas; citação de fonte verificada por regex.
+* [x] `evaluation/evaluate_answers.py`: roda busca + geração + juiz para as 45 perguntas, salva a cada pergunta e retoma com `--resume`.
+* [x] `LLMService.chat()` genérico, usado pela geração e pelo juiz; `JUDGE_MODEL` opcional no `.env`.
+* [x] Resultado com `top_k=3`: 88% corretas, fidelidade 1,00. Os erros vinham de o trecho com a resposta ficar fora dos 3 primeiros.
+* [x] `top_k` padrão da API e da interface passou para 5: 98% corretas, 0% de recusas indevidas, perguntas sem resposta continuam 100% recusadas.
+
 ## 3. Matriz de Acompanhamento do `IMPLEMENTATION-PLAN.md`
 
 | Fase | Descrição | Status | Data de Conclusão |
@@ -78,4 +86,4 @@ Com o MVP completamente validado e operacional, as etapas futuras de evolução 
 
 1. ~~**Busca Híbrida:** Combinação de busca semântica vetorial com BM25 (keyword search).~~ Concluída na Fase 2.2.
 2. **Filtros por Departamento:** Restrição de consulta por metadados de acesso de usuários.
-3. **Métricas RAG:** Avaliação quantitativa de qualidade de recuperação (e.g., Ragas, TruLens).
+3. ~~**Métricas RAG:** Avaliação quantitativa de qualidade de recuperação (e.g., Ragas, TruLens).~~ Concluída nas Fases 2.1 a 2.3 (Hit@k/MRR e LLM como juiz).

@@ -44,8 +44,8 @@ with st.sidebar:
         "Quantidade de fontes a recuperar (Top-K):",
         min_value=1,
         max_value=10,
-        value=3,
-        help="Quantidade de trechos (chunks) que o ChromaDB buscará para montar o contexto do LLM."
+        value=5,
+        help="Quantidade de trechos (chunks) enviados ao LLM como contexto. 5 teve o melhor resultado na avaliação."
     )
 
 def render_sources(sources):

@@ -64,14 +64,18 @@ class LLMService:
             "RESPOSTA FUNDAMENTADA:"
         )
 
-    def generate_answer(self, query: str, context_chunks: List[Dict[str, Any]]) -> str:
+    def chat(self, system_prompt: str, user_prompt: str, temperature: float = 0.1) -> str:
+        """Uma chamada de chat (system + user). Base da geração RAG e do juiz da avaliação (Fase 2.3)."""
         response = self.client.chat.completions.create(
             model=self.model_name,
             messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": self.build_user_prompt(query, context_chunks)},
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
             ],
-            temperature=0.1,
+            temperature=temperature,
             extra_headers={"X-Title": "KnowledgeHub AI"},
         )
         return response.choices[0].message.content or ""
+
+    def generate_answer(self, query: str, context_chunks: List[Dict[str, Any]]) -> str:
+        return self.chat(SYSTEM_PROMPT, self.build_user_prompt(query, context_chunks), temperature=0.1)

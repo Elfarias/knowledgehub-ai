@@ -353,6 +353,31 @@ Gerado com `python -m evaluation.evaluate_retrieval --mode <dense|sparse|hybrid>
 
 ---
 
+## 📈 Resultados da Fase 2.3 — Avaliação das Respostas (LLM como Juiz)
+
+Gerado com `python -m evaluation.evaluate_answers --top-k <3|5> --save`: para cada pergunta do gold dataset, o pipeline completo (busca híbrida + geração) responde, e um LLM juiz compara a resposta com o gabarito e com o contexto recuperado. Relatórios: [`answers_judge_k3.json`](../evaluation/reports/answers_judge_k3.json) e [`answers_judge_k5.json`](../evaluation/reports/answers_judge_k5.json).
+
+**Critérios do juiz:** *correção* (bate com o gabarito?), *fidelidade* (tudo está no contexto, ou houve alucinação?) e *recusa* (disse que não tem a informação?). A presença de citação é verificada por regex, sem LLM.
+
+| Configuração | Corretas | Correção média | Fidelidade | Recusas indevidas | Citam fonte | Sem resposta recusadas |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Híbrida, `top_k=3` | 88% | 0,90 | 1,00 | 8% | 100% | 100% |
+| **Híbrida, `top_k=5`** (novo padrão) | **98%** | **0,99** | **1,00** | **0%** | **100%** | **100%** |
+
+*Respondíveis: n=40; sem resposta: n=5. LLM e juiz: `nvidia/nemotron-3.5-super-vl:free` via OpenRouter.*
+
+**Leitura dos resultados:**
+
+1. **Nenhuma alucinação.** Fidelidade 1,00 nas 90 respostas avaliadas: quando o contexto não tem a resposta, o modelo diz que não sabe em vez de inventar. As 5 perguntas sem resposta foram todas recusadas corretamente.
+2. **Os erros com `top_k=3` eram de contexto, não de geração.** Nas 3 recusas indevidas (q20, q21, q37) o documento certo estava no topo, mas o *trecho* com a resposta ficou em 4º ou 5º lugar. No caso da q20, o chunking de 500 caracteres partiu a tabela do QUA-001 ao meio ("Índice de Satisfação" num chunk, "(NPS) ≥ 85%" no seguinte). O Hit@k da 2.1/2.2 não enxerga isso porque mede por documento.
+3. **Com `top_k=5`, 4 dos 5 erros somem** e nenhuma pergunta sem resposta passa a ser respondida com invenção. Por isso o padrão da API e da interface passou para 5.
+4. **Resta a q37** ("O que diz o procedimento QUA-004?"), parcial: perguntas que pedem o resumo de um documento inteiro precisam de mais trechos do que uma busca por similaridade entrega. Candidatos futuros: chunks maiores ou que respeitem seções/tabelas, ou buscar o documento inteiro quando a pergunta cita só o código.
+5. **Impacto na 2.4:** o próprio LLM já recusa corretamente as perguntas sem resposta (100%), algo que o limiar de score não conseguiu separar (ver 2.1). O fallback pode se apoiar nessa recusa em vez de num `SCORE_THRESHOLD` fixo.
+
+**Limitações:** o juiz é o mesmo modelo que gera as respostas (viés de autoavaliação; use `--judge-model` ou `JUDGE_MODEL` para outro modelo), as justificativas foram conferidas manualmente nos casos de erro, e 45 perguntas dão uma estimativa com margem de erro de alguns pontos percentuais.
+
+---
+
 ## 📊 Matriz Comparativa de Capacidades
 
 | Recurso / Funcionalidade | Fase 1 (MVP Atual) | Fase 2 (Evolução Completa) |
@@ -373,7 +398,8 @@ Gerado com `python -m evaluation.evaluate_retrieval --mode <dense|sparse|hybrid>
 - [x] **2.1.3** Script de avaliação da recuperação (Hit@k / MRR) e linha de base registrada (ver *Resultados da Fase 2.1*).
 - [x] **2.2.1** Instalar `rank-bm25` e criar `backend/app/services/bm25_service.py` (tokenização sem acentos e sem stopwords; título do documento entra no índice).
 - [x] **2.2.2** Implementar a fusão RRF em `backend/app/services/hybrid_retrieval.py` e usá-la na API (`RETRIEVAL_MODE=hybrid`, padrão). Resultado: ver *Resultados da Fase 2.2*.
-- [ ] **2.3.1** Desenvolver script de avaliação `scripts/evaluate_rag.py` usando a LLM Gemini.
+- [x] **2.3.1** Avaliação das respostas com LLM como juiz → [`evaluation/evaluate_answers.py`](../evaluation/evaluate_answers.py) e [`evaluation/judge.py`](../evaluation/judge.py), usando o mesmo cliente OpenAI-compatível do sistema (qualquer provedor, não só Gemini). Resultado: ver *Resultados da Fase 2.3*.
+- [x] **2.3.2** `top_k` padrão da API e da interface ajustado de 3 para 5, com base na avaliação.
 - [ ] **2.4.1** Adicionar verificação de `SCORE_THRESHOLD` com resposta segura de fallback.
 - [ ] **2.5.1** Instalar `python-docx`, `python-pptx`, `openpyxl`, `Pillow`.
 - [ ] **2.5.2** Criar os parsers multiformato em `backend/app/services/parsers.py`.

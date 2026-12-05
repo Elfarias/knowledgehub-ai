@@ -85,7 +85,9 @@ class QueryRequest(BaseModel):
     query: str = Field(..., min_length=2, max_length=2000,
                        description="Pergunta do usuário para a base corporativa",
                        examples=["Quais são as regras para home office?"])
-    top_k: int = Field(default=3, ge=1, le=20, description="Número de chunks a recuperar (1 a 20)")
+    # 5 e não 3: com 3 trechos, o trecho com a resposta às vezes fica de fora mesmo com o
+    # documento certo no topo (avaliação da Fase 2.3: 88% de respostas corretas com 3, 98% com 5).
+    top_k: int = Field(default=5, ge=1, le=20, description="Número de chunks a recuperar (1 a 20)")
 
 
 class Source(BaseModel):
