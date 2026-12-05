@@ -31,6 +31,8 @@ share/python-wheels/
 
 # Banco Vetorial ChromaDB (Gerado localmente por cada dev)
 backend/data/chroma_db/
+# Descrições de imagens geradas pelo modelo de visão na ingestão (Fase 2.5)
+backend/data/vision_cache.json
 
 # IDEs, Editores e Sistema Operativo
 .vscode/

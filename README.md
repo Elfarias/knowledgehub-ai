@@ -83,7 +83,8 @@ flowchart TD
 | **Embeddings** | `intfloat/multilingual-e5-large` | Modelo aberto de 1024 dimensões executado 100% localmente via PyTorch, com os prefixos `passage:`/`query:` exigidos pelo e5. |
 | **Provedor LLM** | API compatível com OpenAI (OpenRouter por padrão; Gemini opcional) | Geração de respostas fundamentadas no contexto. Provedor e modelo configuráveis via `.env`. |
 | **Banco Relacional** | PostgreSQL 16 | Auditoria assíncrona e registro de logs de consultas. |
-| **Processamento PDF** | PyMuPDF (`fitz`) | Extração estruturada de texto com rastreabilidade por número de página. |
+| **Leitura de documentos** | PyMuPDF, python-docx, python-pptx, openpyxl | PDF, Word, PowerPoint, Excel, TXT/Markdown e imagens, com rastreabilidade por página (slide no PowerPoint, aba no Excel). |
+| **Visão** | Mesmo LLM (modelo com entrada de imagem) | Transcreve imagens, fluxogramas e PDFs escaneados na ingestão; as transcrições ficam em cache. |
 
 ---
 
@@ -162,12 +163,16 @@ Execute os seguintes comandos em terminais distintos:
   alembic upgrade head
   ```
 
-* **Terminal 2 — Ingestão (popula o ChromaDB com os PDFs de `backend/data/docs/`):**
+* **Terminal 2 — Ingestão (popula o ChromaDB com os documentos de `backend/data/docs/`):**
   ```bash
   cd backend
   python ingest.py
   ```
   A ingestão reconstrói a coleção do zero a cada execução (na primeira vez também baixa o modelo de embeddings, ~2 GB).
+
+  Formatos aceitos: `.pdf`, `.docx`, `.pptx`, `.xlsx`, `.txt`, `.md`, `.png`, `.jpg`/`.jpeg`. Imagens e páginas de PDF sem texto (escaneadas) são transcritas pelo modelo de visão, o que exige `LLM_API_KEY`; com `VISION_ENABLED=false` elas são ignoradas. As transcrições ficam em `backend/data/vision_cache.json`, então reindexar não chama o modelo de novo.
+
+  Os documentos de exemplo nos outros formatos foram gerados por `python scripts/generate_sample_docs.py`.
 
 * **Terminal 3 — Servidor API Backend (FastAPI):**
   ```bash
@@ -195,7 +200,7 @@ python -m evaluation.evaluate_retrieval --mode dense    # compara com a busca s�
 ```
 Os resultados de referência estão no [guia da Fase 2](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md#-resultados-da-fase-22--busca-híbrida-bm25--rrf): a busca híbrida (embeddings + BM25) acerta o documento no 1º resultado em 95% das perguntas, contra 90% da busca vetorial pura.
 
-Para avaliar as **respostas** com um LLM como juiz (chama o LLM: ~90 requisições por rodada completa, alguns minutos com o modelo gratuito):
+Para avaliar as **respostas** com um LLM como juiz (chama o LLM: ~110 requisições por rodada completa, alguns minutos com o modelo gratuito):
 ```bash
 python -m evaluation.evaluate_answers --limit 5     # teste rápido
 python -m evaluation.evaluate_answers --save        # rodada completa (retome com --resume)

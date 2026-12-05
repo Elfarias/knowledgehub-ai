@@ -4,7 +4,7 @@
 
 * **Status Atual:** MVP consolidado — Fases 1 a 7 + Fase 1.5 (consolidação) concluídas.
 * **Última Atualização:** 04/12/2026.
-* **Próxima Etapa:** Fase 2.5 — Ingestão multiformato e imagens.
+* **Próxima Etapa:** Fase 2 concluída (2.1 a 2.5). Evoluções sugeridas na seção 4.
 
 ## 2. Histórico de Entregas Realizadas
 
@@ -75,6 +75,14 @@
 * [x] Interface: aviso quando a informação não está nos documentos; fontes viram "documentos relacionados".
 * [x] Auditoria: coluna `answer_found` em `query_logs` (migração Alembic `b7d41c2e9a10`), para listar as lacunas da base.
 * [x] Avaliação: marcador concorda com o juiz em 100%; 0% de recusas indevidas; sem resposta 100% recusadas com fidelidade 1,00; com `top_k=3`, a 2ª tentativa resgata q20 e q21.
+
+### Sprint 9 — Fase 2.5: Ingestão Multiformato e Imagens
+* Status: **Concluída em 04/12/2026**
+* [x] `parsers.py`: leitores de Word (parágrafos e tabelas na ordem), PowerPoint (página = slide, com notas), Excel (página = aba, cabeçalhos repetidos por linha), TXT/Markdown, imagens e PDF escaneado.
+* [x] `vision_parser.py`: imagens e páginas sem texto transcritas pelo mesmo LLM (modelo com entrada de imagem), com cache por hash. `VISION_ENABLED` e `VISION_MODEL` no `.env`.
+* [x] `ingest.py` aceita todos os formatos; arquivo com erro não interrompe a ingestão.
+* [x] `scripts/generate_sample_docs.py`: seis documentos fictícios, um por formato; gold dataset 1.1 com 10 perguntas `multiformato`.
+* [x] Avaliação (55 perguntas): as 10 `multiformato` acham o documento em 1º lugar e têm 100% de respostas corretas, com fidelidade 1,00. No geral: 96% corretas, Hit@3 100%. O Hit@1 das perguntas antigas caiu de 95% para 90% porque os documentos novos competem com os antigos.
 
 ## 3. Matriz de Acompanhamento do `IMPLEMENTATION-PLAN.md`
 

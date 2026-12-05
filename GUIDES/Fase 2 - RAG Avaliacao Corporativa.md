@@ -25,7 +25,7 @@ flowchart TD
     subgraph INGESTION ["📥 Ingestão Multiformato & Multimodal (Fase 2.5)"]
         DOCS[📄 PDFs, DOCX, PPTX, XLSX]
         IMAGES[🖼️ PNG, JPG, PDFs Escaneados]
-        OCR[👁️ Gemini Vision / Tesseract OCR]
+        OCR[👁️ Modelo de visão do LLM]
         PARSER[⚙️ Multi-Format Parser]
         
         DOCS --> PARSER
@@ -257,57 +257,23 @@ Prevenir alucinações quando os documentos recuperados forem irrelevantes ou de
 #### 🎯 Objetivo
 Permitir a leitura nativa de documentos Office (`.docx`, `.pptx`, `.xlsx`) e o fatiamento multimodal de imagens/PDFs escaneados (`.png`, `.jpg`, PDFs sem camada de texto).
 
-#### 🔧 Como Implementar:
+#### 🔧 Como foi implementado:
 
-1. **Instalar Dependências de Parsing:**
-   ```bash
-   pip install python-docx python-pptx openpyxl pypdfium2 pillow
-   ```
+1. **Dependências:** `python-docx`, `python-pptx`, `openpyxl` e `pillow` (`pypdfium2` não foi necessário: o PyMuPDF já renderiza as páginas escaneadas).
 
-2. **Implementação do Extrator Multiformato (`backend/app/services/parsers.py`):**
-   ```python
-   from docx import Document
-   from pptx import Presentation
-   import openpyxl
+2. **Leitores por formato** em [`backend/app/services/parsers.py`](../backend/app/services/parsers.py). Todos devolvem a mesma estrutura de páginas que o leitor de PDF, então chunking, metadados, busca e citação continuam iguais:
+   - **Word:** parágrafos e tabelas na ordem em que aparecem no corpo do documento (o `doc.paragraphs` do exemplo original pulava as tabelas).
+   - **PowerPoint:** uma "página" por slide, incluindo tabelas e as notas do apresentador; a citação aponta o slide.
+   - **Excel:** uma "página" por aba, cada linha escrita com os cabeçalhos repetidos (`Item: Diária capitais; Valor: 380.`), com números no formato brasileiro. Sem os cabeçalhos, a linha `380 | 250` não diz o que é cada número, nem para a busca nem para o LLM.
+   - **TXT/Markdown:** uma página.
+   - **Imagens:** transcritas pelo modelo de visão.
+   - **PDF:** páginas com menos de 30 caracteres de texto são tratadas como escaneadas, renderizadas a 150 dpi e enviadas ao modelo de visão.
 
-   def parse_docx(file_path: str) -> str:
-       doc = Document(file_path)
-       return "\n".join([p.text for p in doc.paragraphs if p.text.strip()])
+3. **Visão** em [`backend/app/services/vision_parser.py`](../backend/app/services/vision_parser.py): em vez do SDK do Gemini, usa o mesmo cliente compatível com OpenAI do resto do sistema, com a imagem enviada como *data URI*. O modelo padrão do projeto no OpenRouter (`nemotron-3.5-super-vl`, gratuito) aceita imagens. O prompt pede transcrição fiel, tabelas linha a linha e fluxogramas na ordem das etapas, com as saídas de cada decisão. As transcrições ficam em cache por hash da imagem: reindexar não repete chamadas nem custo.
 
-   def parse_pptx(file_path: str) -> str:
-       prs = Presentation(file_path)
-       text = []
-       for slide in prs.slides:
-           for shape in slide.shapes:
-               if hasattr(shape, "text"):
-                   text.append(shape.text)
-       return "\n".join(text)
+4. **Ingestão** ([`backend/ingest.py`](../backend/ingest.py)): aceita todos os formatos; um arquivo com erro é registrado no log e não interrompe os demais.
 
-   def parse_xlsx(file_path: str) -> str:
-       wb = openpyxl.load_workbook(file_path, data_only=True)
-       text = []
-       for sheet in wb.sheetnames:
-           ws = wb[sheet]
-           for row in ws.iter_rows(values_only=True):
-               row_text = " | ".join([str(cell) for cell in row if cell is not None])
-               if row_text:
-                   text.append(row_text)
-       return "\n".join(text)
-   ```
-
-3. **Leitura Multimodal de Imagens e Diagramas via Gemini Vision (`backend/app/services/vision_parser.py`):**
-   Para arquivos de imagem ou diagramas complexos em PDFs:
-   ```python
-   import google.generativeai as genai
-   from PIL import Image
-
-   def extract_text_from_image(image_path: str) -> str:
-       model = genai.GenerativeModel("gemini-1.5-flash")
-       img = Image.open(image_path)
-       prompt = "Descreva detalhadamente o conteúdo textual, tabelas e diagramas presentes nesta imagem corporativa para indexação em um sistema de busca."
-       response = model.generate_content([prompt, img])
-       return response.text
-   ```
+5. **Documentos de exemplo** ([`scripts/generate_sample_docs.py`](../scripts/generate_sample_docs.py)): seis documentos novos da ABC Indústria, um por formato, coerentes com os PDFs existentes (FIN-005 em Excel, RH-006 em PowerPoint, TI-006 em Word, QUA-007 em TXT, PRD-005 como imagem de fluxograma e COM-005 como PDF escaneado sem camada de texto). O gold dataset ganhou 10 perguntas na categoria `multiformato` (m01–m10), cada uma respondida só pelo documento novo.
 
 ---
 
@@ -403,13 +369,45 @@ Gerado com `python -m evaluation.evaluate_answers --save` (relatório: [`answers
 
 ---
 
+## 📈 Resultados da Fase 2.5 — Multiformato e Imagens
+
+Base reindexada com os seis documentos novos: 36 arquivos (31 PDF, 1 de cada outro formato), 244 trechos. Gold dataset 1.1: 55 perguntas, das quais 10 `multiformato` (m01–m10), uma ou duas por documento novo.
+
+**Leitura das imagens:** o modelo gratuito transcreveu sem erros o fluxograma (PRD-005, com as decisões e as saídas de cada uma) e o checklist escaneado (COM-005, tabela e valores). As duas chamadas ficaram em cache; reindexar não chama o modelo de novo.
+
+**Busca** (`python -m evaluation.evaluate_retrieval --save --label hybrid_multiformato`, relatório [`hybrid_multiformato.json`](../evaluation/reports/hybrid_multiformato.json)):
+
+| Perguntas | Hit@1 | Hit@3 | MRR |
+| :--- | :---: | :---: | :---: |
+| 40 antigas, base da 2.2 (31 PDFs) | 95% | 100% | 0,975 |
+| 40 antigas, base nova (36 arquivos) | 90% | 100% | 0,946 |
+| **10 `multiformato`** | **100%** | **100%** | **1,000** |
+| Todas (50 respondíveis) | 92% | 100% | 0,957 |
+
+**Respostas com o juiz** (`python -m evaluation.evaluate_answers --save --label answers_judge_k5_multiformato`, relatório [`answers_judge_k5_multiformato.json`](../evaluation/reports/answers_judge_k5_multiformato.json)):
+
+| Perguntas | Corretas | Fidelidade | Citam fonte | Recusas indevidas |
+| :--- | :---: | :---: | :---: | :---: |
+| **10 `multiformato`** | **100%** | **1,00** | **100%** | **0%** |
+| Todas as 50 respondíveis | 96% | 1,00 | 100% | 0% |
+| 5 sem resposta | 100% recusadas | 1,00 | — | — |
+
+**Leitura dos resultados:**
+
+1. **Os formatos novos funcionam de ponta a ponta:** Excel, PowerPoint, Word, TXT, imagem e PDF escaneado. Em todos, a pergunta encontra o documento em 1º lugar e o LLM responde corretamente, citando o documento e a página (slide ou aba).
+2. **Escrever cada linha da planilha com os cabeçalhos foi decisivo.** "Diária capitais: R$ 380" é encontrado pela busca e entendido pelo LLM; uma linha solta `380 | 250` não seria.
+3. **Os documentos novos competem um pouco com os antigos na busca:** o Hit@1 das perguntas antigas caiu de 95% para 90%. O QUA-007 (glossário) passou à frente na q20, e o TI-006 (guia de VPN) na q33 e na q38, porque tratam dos mesmos assuntos. O documento certo continua sempre entre os 3 primeiros, então ainda chega ao LLM, e nenhuma dessas respostas piorou.
+4. **Sem regressão nas respostas:** as únicas parciais continuam sendo q30 e q37, as mesmas da 2.4. O marcador `[SEM_RESPOSTA]` segue concordando com o juiz em 100% das perguntas.
+
+---
+
 ## 📊 Matriz Comparativa de Capacidades
 
 | Recurso / Funcionalidade | Fase 1 (MVP Atual) | Fase 2 (Evolução Completa) |
 | :--- | :--- | :--- |
 | **Arquivos Suportados** | Apenas PDFs textuais (`PyMuPDF`) | **PDFs, DOCX, PPTX, XLSX, PNG, JPG e PDFs Escaneados** |
 | **Algoritmo de Recuperação** | Busca Vetorial Pura (ChromaDB) | **Busca Híbrida (Dense ChromaDB + Sparse BM25 via RRF)** |
-| **Capacidade Multimodal** | Nenhuma | **Extração de Diagramas/Tabelas via Gemini 1.5 Flash Vision** |
+| **Capacidade Multimodal** | Nenhuma | **Transcrição de imagens, fluxogramas e PDFs escaneados por modelo de visão (mesmo provedor do LLM)** |
 | **Filtro de Contexto** | Busca global | **Filtragem por Metadados (Departamento, Código do Doc)** |
 | **Qualidade & Métricas** | Validação manual ad-hoc | **Avaliação Automatizada (LLM as a Judge / Faithfulness)** |
 | **Prevenção de Alucinação** | Prompt simples | **Score Thresholding + Guardrails de Fallback** |
@@ -427,6 +425,6 @@ Gerado com `python -m evaluation.evaluate_answers --save` (relatório: [`answers
 - [x] **2.3.2** `top_k` padrão da API e da interface ajustado de 3 para 5, com base na avaliação.
 - [x] **2.4.1** Fallback com resposta segura → em vez de `SCORE_THRESHOLD` (descartado pelos dados da 2.1 e 2.3), o LLM marca `[SEM_RESPOSTA]` e a API devolve `answer_found`; aviso na interface e coluna `answer_found` na auditoria (migração Alembic).
 - [x] **2.4.2** Autocorreção (*Corrective RAG*) em [`backend/app/services/rag_pipeline.py`](../backend/app/services/rag_pipeline.py): sem resposta na 1ª tentativa → 2ª com contexto ampliado (10 trechos + vizinhos, teto de 15). Resultado: ver *Resultados da Fase 2.4*.
-- [ ] **2.5.1** Instalar `python-docx`, `python-pptx`, `openpyxl`, `Pillow`.
-- [ ] **2.5.2** Criar os parsers multiformato em `backend/app/services/parsers.py`.
-- [ ] **2.5.3** Criar o extrator multimodal de imagens em `backend/app/services/vision_parser.py`.
+- [x] **2.5.1** Instalar `python-docx`, `python-pptx`, `openpyxl`, `Pillow`.
+- [x] **2.5.2** Leitores multiformato em [`backend/app/services/parsers.py`](../backend/app/services/parsers.py) (Word, PowerPoint, Excel, TXT/Markdown, imagens e PDF escaneado), usados pela ingestão.
+- [x] **2.5.3** Leitura de imagens com modelo de visão em [`backend/app/services/vision_parser.py`](../backend/app/services/vision_parser.py), com cache. Seis documentos de exemplo e 10 perguntas `multiformato` no gold dataset. Resultado: ver *Resultados da Fase 2.5*.

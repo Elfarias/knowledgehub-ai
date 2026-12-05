@@ -17,7 +17,7 @@ from pathlib import Path
 from statistics import mean
 from typing import Dict, Iterable, List, Optional, Sequence
 
-VALID_CATEGORIES = {"factual", "codigo", "multi_doc", "sem_resposta"}
+VALID_CATEGORIES = {"factual", "codigo", "multi_doc", "multiformato", "sem_resposta"}
 DEFAULT_DATASET = Path(__file__).resolve().parent / "gold_dataset.json"
 
 
