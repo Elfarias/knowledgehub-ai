@@ -13,7 +13,7 @@ armazenamento para manter sincronizado.
 
 import re
 import unicodedata
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from rank_bm25 import BM25Okapi
 
@@ -54,12 +54,23 @@ class BM25Index:
     def __len__(self) -> int:
         return len(self.chunks)
 
-    def search(self, query: str, top_k: int = 10) -> List[Tuple[Dict[str, Any], float]]:
-        """Devolve até top_k pares (chunk, score), do maior para o menor score. Ignora score zero."""
+    def search(
+        self, query: str, top_k: int = 10, departments: Optional[Sequence[str]] = None,
+    ) -> List[Tuple[Dict[str, Any], float]]:
+        """
+        Devolve até top_k pares (chunk, score), do maior para o menor score. Ignora score zero.
+        Com `departments`, só considera chunks desses departamentos.
+        """
         query_tokens = tokenize(query)
         if self._bm25 is None or not query_tokens:
             return []
 
         scores = self._bm25.get_scores(query_tokens)
-        ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:top_k]
+        candidates = range(len(scores))
+        if departments:
+            # As estatísticas do BM25 (raridade de cada termo) continuam sendo as do acervo
+            # inteiro; o filtro só decide quais chunks podem entrar no resultado.
+            allowed = set(departments)
+            candidates = [i for i in candidates if self.chunks[i]["metadata"].get("department") in allowed]
+        ranked = sorted(candidates, key=lambda i: scores[i], reverse=True)[:top_k]
         return [(self.chunks[i], float(scores[i])) for i in ranked if scores[i] > 0]

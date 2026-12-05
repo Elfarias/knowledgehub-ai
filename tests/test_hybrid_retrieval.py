@@ -6,15 +6,16 @@ from app.services.bm25_service import BM25Index, tokenize
 from app.services.hybrid_retrieval import HybridRetriever, reciprocal_rank_fusion
 
 
-def chunk(chunk_id, text, doc_title=""):
-    return {"id": chunk_id, "text": text, "metadata": {"source": f"{chunk_id}.pdf", "doc_title": doc_title}}
+def chunk(chunk_id, text, doc_title="", department="OUTROS"):
+    return {"id": chunk_id, "text": text,
+            "metadata": {"source": f"{chunk_id}.pdf", "doc_title": doc_title, "department": department}}
 
 
 CORPUS = [
-    chunk("qualidade", "A meta de NPS para 2025 é 75 pontos.", "Política da Qualidade"),
-    chunk("ferias", "As férias podem ser divididas em até três períodos.", "Manual do Colaborador"),
-    chunk("homeoffice", "O home office exige 90 dias de experiência.", "Política de Home Office"),
-    chunk("viagens", "Diárias de viagem são reembolsadas mediante nota fiscal.", "Política de Viagens"),
+    chunk("qualidade", "A meta de NPS para 2025 é 75 pontos.", "Política da Qualidade", "QUA"),
+    chunk("ferias", "As férias podem ser divididas em até três períodos.", "Manual do Colaborador", "RH"),
+    chunk("homeoffice", "O home office exige 90 dias de experiência.", "Política de Home Office", "RH"),
+    chunk("viagens", "Diárias de viagem são reembolsadas mediante nota fiscal.", "Política de Viagens", "FIN"),
 ]
 
 
@@ -56,6 +57,16 @@ def test_bm25_corpus_ou_pergunta_vazios():
     assert BM25Index(CORPUS).search("de o a") == []
 
 
+def test_bm25_filtra_por_departamento():
+    # "experiência" e "viagem" casam com chunks de RH e FIN; o filtro deixa só os de FIN
+    results = BM25Index(CORPUS).search("experiência viagem", top_k=10, departments=["FIN"])
+    assert [c["id"] for c, _ in results] == ["viagens"]
+
+
+def test_bm25_filtro_sem_documentos_do_departamento():
+    assert BM25Index(CORPUS).search("NPS", departments=["RH"]) == []
+
+
 # ---------- reciprocal_rank_fusion ----------
 
 def test_rrf_premia_quem_aparece_bem_nas_duas_listas():
@@ -92,8 +103,10 @@ class FakeDenseStore:
         self.get_all_calls += 1
         return list(self.chunks.values())
 
-    def query_by_embedding(self, query_embedding, n_results=3):
-        return [{**self.chunks[cid], "distance": self.distances[cid]} for cid in self.dense_order[:n_results]]
+    def query_by_embedding(self, query_embedding, n_results=3, departments=None):
+        order = [cid for cid in self.dense_order
+                 if not departments or self.chunks[cid]["metadata"]["department"] in departments]
+        return [{**self.chunks[cid], "distance": self.distances[cid]} for cid in order[:n_results]]
 
     def distances_for_ids(self, query_embedding, ids):
         return {cid: self.distances[cid] for cid in ids}
@@ -140,3 +153,16 @@ def test_hibrida_monta_bm25_uma_vez_e_refresh_remonta(store):
 
     retriever.refresh()
     assert store.get_all_calls == 2
+
+
+def test_hibrida_filtro_vale_para_as_duas_buscas(store):
+    # sem filtro, "homeoffice" (RH) lidera a busca densa; com filtro QUA, só sobra "qualidade"
+    results = HybridRetriever(store, candidates=4).query_similarity("meta de NPS", n_results=3, departments=["QUA"])
+    assert [r["id"] for r in results] == ["qualidade"]
+
+
+def test_hibrida_filtro_com_varios_departamentos(store):
+    results = HybridRetriever(store, candidates=4).query_similarity(
+        "férias e viagem", n_results=4, departments=["RH", "FIN"])
+    assert {r["metadata"]["department"] for r in results} <= {"RH", "FIN"}
+    assert "qualidade" not in {r["id"] for r in results}

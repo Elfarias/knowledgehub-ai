@@ -17,10 +17,21 @@ class FakeVectorStore:
     def __init__(self, chunks: List[Dict[str, Any]] | None = None):
         self.chunks = chunks or []
         self.calls: List[tuple] = []
+        self.department_calls: List[Any] = []
 
-    def query_similarity(self, query_text: str, n_results: int = 3):
+    def query_similarity(self, query_text: str, n_results: int = 3, departments=None):
         self.calls.append((query_text, n_results))
-        return self.chunks[:n_results]
+        self.department_calls.append(departments)
+        chunks = self.chunks
+        if departments:
+            chunks = [c for c in chunks if c["metadata"].get("department") in departments]
+        return chunks[:n_results]
+
+    def departments(self):
+        docs: Dict[str, set] = {}
+        for c in self.chunks:
+            docs.setdefault(c["metadata"].get("department", "OUTROS"), set()).add(c["metadata"]["source"])
+        return {d: len(s) for d, s in sorted(docs.items())}
 
     def get_chunks(self, ids):
         by_id = {c["id"]: c for c in self.chunks}
@@ -72,7 +83,7 @@ def make_chunk(source: str, page: int, text: str, distance: float = 0.2) -> Dict
     return {
         "id": f"{source}_p{page}",
         "text": text,
-        "metadata": {"source": source, "page": page},
+        "metadata": {"source": source, "page": page, "department": source.split("-")[0]},
         "distance": distance,
     }
 

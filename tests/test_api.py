@@ -123,7 +123,7 @@ def test_query_sem_contexto_nao_chama_o_llm(make_client, session):
 
     assert response.status_code == 200
     assert response.json() == {"query": "algo", "answer": NO_CONTEXT_ANSWER, "sources": [],
-                               "answer_found": False, "context_expanded": False}
+                               "answer_found": False, "context_expanded": False, "departments": None}
     assert llm.calls == []
     assert session.commits == 1  # mesmo sem resposta, a consulta é auditada
     assert session.added[0].answer_found is False
@@ -144,10 +144,54 @@ def test_query_sem_resposta_remove_marcador_e_sinaliza(make_client, sample_chunk
     {"query": "x" * 2001},                 # longa demais
     {"query": "pergunta", "top_k": 0},     # top_k fora do intervalo
     {"query": "pergunta", "top_k": 21},
+    {"query": "pergunta", "departments": ["MARKETING"]},  # departamento inexistente
     {},                                    # sem pergunta
 ])
 def test_query_valida_entrada(make_client, payload):
     assert make_client().post("/api/v1/query", json=payload).status_code == 422
+
+
+# ---------- filtro por departamento (Fase 2.6) ----------
+
+def test_query_sem_filtro_busca_na_base_toda(make_client, sample_chunks, session):
+    body = make_client(sample_chunks).post("/api/v1/query", json={"query": "pergunta"}).json()
+    assert main.app.state.vector_store.department_calls == [None]
+    assert body["departments"] is None
+    assert session.added[0].departments is None
+
+
+def test_query_com_filtro_restringe_fontes_e_audita(make_client, sample_chunks, session):
+    llm = FakeLLM()
+    response = make_client(sample_chunks, llm).post(
+        "/api/v1/query", json={"query": "Quantos períodos de férias?", "departments": [" rh ", "RH"]})
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["departments"] == ["RH"]  # normalizado: maiúsculas, sem espaços, sem repetição
+    assert main.app.state.vector_store.department_calls == [["RH"]]
+    assert all(s["source"].startswith("RH-") for s in body["sources"])
+    assert session.added[0].departments == ["RH"]
+
+
+def test_query_com_lista_vazia_equivale_a_sem_filtro(make_client, sample_chunks):
+    body = make_client(sample_chunks).post("/api/v1/query", json={"query": "pergunta", "departments": []}).json()
+    assert body["departments"] is None
+    assert main.app.state.vector_store.department_calls == [None]
+
+
+def test_query_filtro_sem_documentos_nao_chama_o_llm(make_client, sample_chunks):
+    llm = FakeLLM()
+    body = make_client(sample_chunks, llm).post(
+        "/api/v1/query", json={"query": "pergunta", "departments": ["TI"]}).json()
+    assert body["answer_found"] is False
+    assert body["sources"] == []
+    assert llm.calls == []
+
+
+def test_lista_departamentos(make_client, sample_chunks):
+    response = make_client(sample_chunks).get("/api/v1/departments")
+    assert response.status_code == 200
+    assert response.json() == [{"code": "RH", "name": "Recursos Humanos", "documents": 2}]
 
 
 def test_falha_no_llm_retorna_500_sem_vazar_detalhes(make_client, sample_chunks, session):

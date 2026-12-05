@@ -275,6 +275,29 @@ Permitir a leitura nativa de documentos Office (`.docx`, `.pptx`, `.xlsx`) e o f
 
 5. **Documentos de exemplo** ([`scripts/generate_sample_docs.py`](../scripts/generate_sample_docs.py)): seis documentos novos da ABC Indústria, um por formato, coerentes com os PDFs existentes (FIN-005 em Excel, RH-006 em PowerPoint, TI-006 em Word, QUA-007 em TXT, PRD-005 como imagem de fluxograma e COM-005 como PDF escaneado sem camada de texto). O gold dataset ganhou 10 perguntas na categoria `multiformato` (m01–m10), cada uma respondida só pelo documento novo.
 
+### 🟢 Fase 2.6: Filtros Dinâmicos por Departamento
+
+#### 🎯 Objetivo
+Permitir que o usuário restrinja a consulta aos documentos de uma ou mais áreas (RH, Financeiro, Jurídico...), eliminando o ruído de documentos de outros departamentos que tratam de assuntos parecidos.
+
+#### 🔧 Como foi implementado:
+
+1. **Metadados:** nada a fazer na ingestão. Desde a 2.1 cada chunk tem `department`, extraído do código do documento (`RH-002` → `RH`); arquivos fora do padrão recebem `OUTROS`.
+
+2. **Pré-filtragem nas duas buscas**, antes da fusão RRF:
+   - **Densa** ([`chroma_manager.py`](../backend/app/vectorstore/chroma_manager.py)): cláusula `where` do ChromaDB (`{"department": "RH"}` ou `{"department": {"$in": [...]}}`). O filtro roda dentro da busca, então os `top_k` resultados vêm todos dos departamentos pedidos, e não sobram menos trechos por terem sido descartados depois.
+   - **Esparsa** ([`bm25_service.py`](../backend/app/services/bm25_service.py)): só chunks dos departamentos pedidos entram no ranking. A raridade dos termos continua calculada sobre o acervo inteiro, para o score de um termo não mudar conforme o filtro.
+   - A segunda tentativa do *Corrective RAG* (2.4) usa o mesmo filtro; os vizinhos são da mesma página, então também respeitam.
+
+3. **API** ([`main.py`](../backend/app/main.py)):
+   - `POST /api/v1/query` aceita `departments` (lista opcional, ex.: `["RH", "FIN"]`). As siglas são normalizadas (maiúsculas, sem espaços nem repetição); uma sigla desconhecida devolve 422 com a lista das válidas. Lista vazia ou ausente = base inteira. A resposta devolve os departamentos aplicados.
+   - `GET /api/v1/departments`: departamentos com documentos indexados, com nome e número de documentos, para montar o filtro.
+   - **Auditoria:** nova coluna `departments` (JSON) em `query_logs` (migração Alembic `c3e8f1a2d4b6`). Nulo = consulta na base inteira.
+
+4. **Interface** ([`frontend/app.py`](../frontend/app.py)): seleção de departamentos na barra lateral (vazia = todos). A resposta indica quando a busca foi restrita, e o aviso de "não encontrado" sugere repetir a pergunta sem o filtro.
+
+5. **Avaliação** ([`evaluate_retrieval.py`](../evaluation/evaluate_retrieval.py)): `--filter-department` restringe cada pergunta ao departamento dos documentos do gabarito, simulando um usuário que sabe a área do assunto.
+
 ---
 
 ## 📈 Resultados da Fase 2.1 — Linha de Base da Recuperação
@@ -401,6 +424,24 @@ Base reindexada com os seis documentos novos: 36 arquivos (31 PDF, 1 de cada out
 
 ---
 
+## 📈 Resultados da Fase 2.6 — Filtro por Departamento
+
+Mesma base da 2.5 (36 arquivos, 244 trechos) e mesmo gold dataset (50 perguntas respondíveis). Sem filtro: relatório [`hybrid_multiformato.json`](../evaluation/reports/hybrid_multiformato.json) da 2.5. Com filtro: `python -m evaluation.evaluate_retrieval --filter-department --save`, relatório [`hybrid_rrf_dept.json`](../evaluation/reports/hybrid_rrf_dept.json).
+
+| Busca híbrida, 50 perguntas | Hit@1 | Hit@3 | MRR | Trechos do documento certo no top 5 | Trechos de outro departamento no top 5 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Sem filtro | 92% | 100% | 0,957 | 56% | 18% |
+| **Com filtro do departamento** | 90% | 100% | 0,947 | **62%** | **0%** |
+
+**Leitura dos resultados:**
+
+1. **O isolamento funciona:** com o filtro, nenhum dos trechos recuperados (10 por pergunta) veio de outro departamento. Sem ele, quase 1 em cada 5 trechos enviados ao LLM era de outra área (ex.: na q11, sobre contratos, a COM-004 *Política de Contratações* aparecia em 2º e 3º lugar, à frente de outros trechos da JUR-001).
+2. **O ganho está no contexto, não no 1º lugar.** A busca híbrida já punha o documento certo no topo em 92% dos casos e entre os 3 primeiros em 100%, então havia pouco a ganhar em Hit@1. O que muda é o que acompanha o 1º trecho: os espaços que iam para outros departamentos passam a trazer mais trechos do próprio documento (de 56% para 62% do top 5), justamente o que a 2.3 e a 2.4 mostraram que falta quando a resposta não cabe num trecho só.
+3. **Uma piora pontual, dentro do mesmo departamento:** na q22 (tratamento de não conformidades) o QUA-003 caiu do 1º para o 2º lugar, atrás do QUA-002. Ao tirar os documentos de outras áreas, as posições nas duas listas mudam e o RRF reordena trechos que estavam quase empatados. O documento certo continua no top 3 e chega ao LLM.
+4. **O filtro é opcional, e o padrão continua sendo a base toda:** ele ajuda quem sabe a área do assunto, mas uma escolha errada esconde a resposta. Por isso o aviso de "não encontrado" sugere repetir sem filtro, e a auditoria registra o filtro usado, para distinguir uma lacuna da base de um filtro mal escolhido.
+
+---
+
 ## 📊 Matriz Comparativa de Capacidades
 
 | Recurso / Funcionalidade | Fase 1 (MVP Atual) | Fase 2 (Evolução Completa) |
@@ -428,3 +469,6 @@ Base reindexada com os seis documentos novos: 36 arquivos (31 PDF, 1 de cada out
 - [x] **2.5.1** Instalar `python-docx`, `python-pptx`, `openpyxl`, `Pillow`.
 - [x] **2.5.2** Leitores multiformato em [`backend/app/services/parsers.py`](../backend/app/services/parsers.py) (Word, PowerPoint, Excel, TXT/Markdown, imagens e PDF escaneado), usados pela ingestão.
 - [x] **2.5.3** Leitura de imagens com modelo de visão em [`backend/app/services/vision_parser.py`](../backend/app/services/vision_parser.py), com cache. Seis documentos de exemplo e 10 perguntas `multiformato` no gold dataset. Resultado: ver *Resultados da Fase 2.5*.
+- [x] **2.6.1** Pré-filtragem por departamento nas buscas densa (`where` do ChromaDB) e BM25, aplicada antes da fusão RRF e também na segunda tentativa do *Corrective RAG*.
+- [x] **2.6.2** `departments` em `POST /api/v1/query`, `GET /api/v1/departments`, coluna `departments` na auditoria (migração Alembic) e seleção de departamentos na interface.
+- [x] **2.6.3** `--filter-department` na avaliação da busca. Resultado: ver *Resultados da Fase 2.6*.

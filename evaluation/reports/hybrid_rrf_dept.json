@@ -1,0 +1,1417 @@
+{
+  "label": "hybrid_rrf_dept",
+  "mode": "hybrid",
+  "filter_department": true,
+  "created_at": "2026-12-05T03:26:09+00:00",
+  "k": 10,
+  "overall": {
+    "hit@1": 0.9,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 0.9467,
+    "n": 50
+  },
+  "by_category": {
+    "codigo": {
+      "hit@1": 0.6667,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 0.8333,
+      "n": 3
+    },
+    "factual": {
+      "hit@1": 0.8889,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 0.9398,
+      "n": 36
+    },
+    "multi_doc": {
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "n": 1
+    },
+    "multiformato": {
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "n": 10
+    }
+  },
+  "top_score": {
+    "respondiveis": {
+      "min": 0.8148,
+      "media": 0.8592
+    },
+    "sem_resposta": {
+      "max": 0.8531,
+      "media": 0.8282
+    }
+  },
+  "details": [
+    {
+      "id": "q01",
+      "category": "factual",
+      "question": "Com quantos dias de antecedência devo abrir uma requisição de compra de rotina?",
+      "expected": [
+        "COM-001"
+      ],
+      "departments": [
+        "COM"
+      ],
+      "retrieved": [
+        "COM-001",
+        "COM-001",
+        "COM-001",
+        "COM-004",
+        "COM-004",
+        "COM-001",
+        "COM-004",
+        "COM-003",
+        "COM-002",
+        "COM-003"
+      ],
+      "rank": 1,
+      "top_score": 0.8594
+    },
+    {
+      "id": "q02",
+      "category": "factual",
+      "question": "Quantas cotações preciso fazer para uma compra de R$ 30 mil?",
+      "expected": [
+        "COM-001"
+      ],
+      "departments": [
+        "COM"
+      ],
+      "retrieved": [
+        "COM-001",
+        "COM-004",
+        "COM-001",
+        "COM-001",
+        "COM-003",
+        "COM-003",
+        "COM-004",
+        "COM-001",
+        "COM-001",
+        "COM-002"
+      ],
+      "rank": 1,
+      "top_score": 0.8492
+    },
+    {
+      "id": "q03",
+      "category": "factual",
+      "question": "O que acontece com um fornecedor que tira nota de desempenho abaixo de 75%?",
+      "expected": [
+        "COM-003",
+        "COM-002"
+      ],
+      "departments": [
+        "COM"
+      ],
+      "retrieved": [
+        "COM-002",
+        "COM-003",
+        "COM-003",
+        "COM-003",
+        "COM-003",
+        "COM-003",
+        "COM-002",
+        "COM-002",
+        "COM-005",
+        "COM-001"
+      ],
+      "rank": 1,
+      "top_score": 0.8585
+    },
+    {
+      "id": "q04",
+      "category": "factual",
+      "question": "Quais documentos fiscais e jurídicos um fornecedor precisa apresentar para ser homologado?",
+      "expected": [
+        "COM-002"
+      ],
+      "departments": [
+        "COM"
+      ],
+      "retrieved": [
+        "COM-002",
+        "COM-002",
+        "COM-002",
+        "COM-003",
+        "COM-002",
+        "COM-004",
+        "COM-001",
+        "COM-004",
+        "COM-001",
+        "COM-003"
+      ],
+      "rank": 1,
+      "top_score": 0.885
+    },
+    {
+      "id": "q05",
+      "category": "factual",
+      "question": "Até que valor posso comprar só com ordem de compra, sem precisar de contrato formal?",
+      "expected": [
+        "COM-004"
+      ],
+      "departments": [
+        "COM"
+      ],
+      "retrieved": [
+        "COM-004",
+        "COM-004",
+        "COM-001",
+        "COM-001",
+        "COM-002",
+        "COM-004",
+        "COM-001",
+        "COM-005",
+        "COM-003",
+        "COM-001"
+      ],
+      "rank": 1,
+      "top_score": 0.8478
+    },
+    {
+      "id": "q06",
+      "category": "factual",
+      "question": "Qual o prazo para enviar o relatório de despesas depois de uma viagem?",
+      "expected": [
+        "FIN-001",
+        "FIN-004"
+      ],
+      "departments": [
+        "FIN"
+      ],
+      "retrieved": [
+        "FIN-001",
+        "FIN-004",
+        "FIN-001",
+        "FIN-001",
+        "FIN-001",
+        "FIN-001",
+        "FIN-001",
+        "FIN-005",
+        "FIN-004",
+        "FIN-003"
+      ],
+      "rank": 1,
+      "top_score": 0.8828
+    },
+    {
+      "id": "q07",
+      "category": "factual",
+      "question": "A empresa reembolsa bebida alcoólica consumida em viagem a trabalho?",
+      "expected": [
+        "FIN-001"
+      ],
+      "departments": [
+        "FIN"
+      ],
+      "retrieved": [
+        "FIN-001",
+        "FIN-001",
+        "FIN-001",
+        "FIN-005",
+        "FIN-001",
+        "FIN-004",
+        "FIN-001",
+        "FIN-004",
+        "FIN-004",
+        "FIN-003"
+      ],
+      "rank": 1,
+      "top_score": 0.8605
+    },
+    {
+      "id": "q08",
+      "category": "factual",
+      "question": "Quem precisa aprovar uma despesa de R$ 60.000?",
+      "expected": [
+        "FIN-002"
+      ],
+      "departments": [
+        "FIN"
+      ],
+      "retrieved": [
+        "FIN-002",
+        "FIN-002",
+        "FIN-002",
+        "FIN-001",
+        "FIN-001",
+        "FIN-005",
+        "FIN-005",
+        "FIN-001",
+        "FIN-002",
+        "FIN-005"
+      ],
+      "rank": 1,
+      "top_score": 0.8446
+    },
+    {
+      "id": "q09",
+      "category": "factual",
+      "question": "O que é exigido quando o gasto de um centro de custo fica 12% acima do orçado?",
+      "expected": [
+        "FIN-003"
+      ],
+      "departments": [
+        "FIN"
+      ],
+      "retrieved": [
+        "FIN-003",
+        "FIN-003",
+        "FIN-002",
+        "FIN-003",
+        "FIN-004",
+        "FIN-001",
+        "FIN-004",
+        "FIN-002",
+        "FIN-001",
+        "FIN-003"
+      ],
+      "rank": 1,
+      "top_score": 0.8489
+    },
+    {
+      "id": "q10",
+      "category": "factual",
+      "question": "Até que dia do mês preciso prestar contas do cartão corporativo?",
+      "expected": [
+        "FIN-004"
+      ],
+      "departments": [
+        "FIN"
+      ],
+      "retrieved": [
+        "FIN-004",
+        "FIN-004",
+        "FIN-001",
+        "FIN-004",
+        "FIN-004",
+        "FIN-004",
+        "FIN-001",
+        "FIN-001",
+        "FIN-004",
+        "FIN-003"
+      ],
+      "rank": 1,
+      "top_score": 0.8695
+    },
+    {
+      "id": "q11",
+      "category": "factual",
+      "question": "Quantas pessoas precisam assinar um contrato de mais de 50 mil reais?",
+      "expected": [
+        "JUR-001"
+      ],
+      "departments": [
+        "JUR"
+      ],
+      "retrieved": [
+        "JUR-001",
+        "JUR-001",
+        "JUR-001",
+        "JUR-001",
+        "JUR-002",
+        "JUR-001",
+        "JUR-002",
+        "JUR-001",
+        "JUR-001",
+        "JUR-002"
+      ],
+      "rank": 1,
+      "top_score": 0.8496
+    },
+    {
+      "id": "q12",
+      "category": "factual",
+      "question": "Por quanto tempo os contratos ficam guardados depois que terminam?",
+      "expected": [
+        "JUR-001"
+      ],
+      "departments": [
+        "JUR"
+      ],
+      "retrieved": [
+        "JUR-001",
+        "JUR-001",
+        "JUR-001",
+        "JUR-001",
+        "JUR-001",
+        "JUR-001",
+        "JUR-001",
+        "JUR-001",
+        "JUR-002",
+        "JUR-002"
+      ],
+      "rank": 1,
+      "top_score": 0.8666
+    },
+    {
+      "id": "q13",
+      "category": "factual",
+      "question": "Em quanto tempo o DPO deve ser avisado de um vazamento de dados pessoais?",
+      "expected": [
+        "JUR-002"
+      ],
+      "departments": [
+        "JUR"
+      ],
+      "retrieved": [
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "JUR-001",
+        "JUR-001",
+        "JUR-001"
+      ],
+      "rank": 1,
+      "top_score": 0.8684
+    },
+    {
+      "id": "q14",
+      "category": "factual",
+      "question": "Qual é o e-mail do encarregado de proteção de dados?",
+      "expected": [
+        "JUR-002"
+      ],
+      "departments": [
+        "JUR"
+      ],
+      "retrieved": [
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "JUR-002",
+        "JUR-001",
+        "JUR-001",
+        "JUR-001"
+      ],
+      "rank": 1,
+      "top_score": 0.8264
+    },
+    {
+      "id": "q15",
+      "category": "factual",
+      "question": "Qual o torque de aperto dos parafusos da base do chassi na Linha A?",
+      "expected": [
+        "PRD-001",
+        "PRD-002"
+      ],
+      "departments": [
+        "PRD"
+      ],
+      "retrieved": [
+        "PRD-001",
+        "PRD-002",
+        "PRD-001",
+        "PRD-003",
+        "PRD-003",
+        "PRD-001",
+        "PRD-003",
+        "PRD-001",
+        "PRD-001",
+        "PRD-001"
+      ],
+      "rank": 1,
+      "top_score": 0.847
+    },
+    {
+      "id": "q16",
+      "category": "factual",
+      "question": "Qual pressão é usada no teste de vazamento do bloco hidráulico?",
+      "expected": [
+        "PRD-001",
+        "PRD-002"
+      ],
+      "departments": [
+        "PRD"
+      ],
+      "retrieved": [
+        "PRD-004",
+        "PRD-001",
+        "PRD-001",
+        "PRD-002",
+        "PRD-002",
+        "PRD-003",
+        "PRD-003",
+        "PRD-001",
+        "PRD-004",
+        "PRD-001"
+      ],
+      "rank": 2,
+      "top_score": 0.8578
+    },
+    {
+      "id": "q17",
+      "category": "factual",
+      "question": "Qual é a meta de tempo para o setup interno na troca de ferramental?",
+      "expected": [
+        "PRD-003"
+      ],
+      "departments": [
+        "PRD"
+      ],
+      "retrieved": [
+        "PRD-003",
+        "PRD-003",
+        "PRD-003",
+        "PRD-003",
+        "PRD-003",
+        "PRD-003",
+        "PRD-003",
+        "PRD-003",
+        "PRD-003",
+        "PRD-001"
+      ],
+      "rank": 1,
+      "top_score": 0.88
+    },
+    {
+      "id": "q18",
+      "category": "factual",
+      "question": "Qual o nível máximo de ruído aceito no teste final do produto?",
+      "expected": [
+        "PRD-002"
+      ],
+      "departments": [
+        "PRD"
+      ],
+      "retrieved": [
+        "PRD-002",
+        "PRD-004",
+        "PRD-004",
+        "PRD-004",
+        "PRD-004",
+        "PRD-004",
+        "PRD-004",
+        "PRD-001",
+        "PRD-004",
+        "PRD-002"
+      ],
+      "rank": 1,
+      "top_score": 0.8424
+    },
+    {
+      "id": "q19",
+      "category": "factual",
+      "question": "O que fazer quando um lote é reprovado na inspeção final?",
+      "expected": [
+        "PRD-004"
+      ],
+      "departments": [
+        "PRD"
+      ],
+      "retrieved": [
+        "PRD-004",
+        "PRD-005",
+        "PRD-004",
+        "PRD-004",
+        "PRD-004",
+        "PRD-005",
+        "PRD-002",
+        "PRD-004",
+        "PRD-004",
+        "PRD-002"
+      ],
+      "rank": 1,
+      "top_score": 0.8728
+    },
+    {
+      "id": "q20",
+      "category": "factual",
+      "question": "Qual é a meta de satisfação de clientes (NPS) da política da qualidade?",
+      "expected": [
+        "QUA-001"
+      ],
+      "departments": [
+        "QUA"
+      ],
+      "retrieved": [
+        "QUA-007",
+        "QUA-001",
+        "QUA-006",
+        "QUA-006",
+        "QUA-001",
+        "QUA-001",
+        "QUA-003",
+        "QUA-004",
+        "QUA-002",
+        "QUA-003"
+      ],
+      "rank": 2,
+      "top_score": 0.8463
+    },
+    {
+      "id": "q21",
+      "category": "factual",
+      "question": "De quanto em quanto tempo os documentos do sistema de qualidade precisam ser revisados?",
+      "expected": [
+        "QUA-002"
+      ],
+      "departments": [
+        "QUA"
+      ],
+      "retrieved": [
+        "QUA-002",
+        "QUA-002",
+        "QUA-006",
+        "QUA-002",
+        "QUA-002",
+        "QUA-003",
+        "QUA-002",
+        "QUA-002",
+        "QUA-002",
+        "QUA-005"
+      ],
+      "rank": 1,
+      "top_score": 0.8731
+    },
+    {
+      "id": "q22",
+      "category": "factual",
+      "question": "Em quanto tempo uma não conformidade deve ser registrada no sistema?",
+      "expected": [
+        "QUA-003"
+      ],
+      "departments": [
+        "QUA"
+      ],
+      "retrieved": [
+        "QUA-002",
+        "QUA-003",
+        "QUA-007",
+        "QUA-003",
+        "QUA-002",
+        "QUA-003",
+        "QUA-005",
+        "QUA-002",
+        "QUA-007",
+        "QUA-002"
+      ],
+      "rank": 2,
+      "top_score": 0.8599
+    },
+    {
+      "id": "q23",
+      "category": "factual",
+      "question": "Quando devo usar a metodologia 8D?",
+      "expected": [
+        "QUA-003"
+      ],
+      "departments": [
+        "QUA"
+      ],
+      "retrieved": [
+        "QUA-003",
+        "QUA-006",
+        "QUA-003",
+        "QUA-006",
+        "QUA-006",
+        "QUA-001",
+        "QUA-005",
+        "QUA-002",
+        "QUA-004",
+        "QUA-003"
+      ],
+      "rank": 1,
+      "top_score": 0.8319
+    },
+    {
+      "id": "q24",
+      "category": "factual",
+      "question": "Um auditor interno pode auditar o próprio setor?",
+      "expected": [
+        "QUA-005"
+      ],
+      "departments": [
+        "QUA"
+      ],
+      "retrieved": [
+        "QUA-005",
+        "QUA-005",
+        "QUA-005",
+        "QUA-001",
+        "QUA-004",
+        "QUA-003",
+        "QUA-004",
+        "QUA-002",
+        "QUA-005",
+        "QUA-005"
+      ],
+      "rank": 1,
+      "top_score": 0.8526
+    },
+    {
+      "id": "q25",
+      "category": "factual",
+      "question": "O que acontece se um indicador fica abaixo da meta dois meses seguidos?",
+      "expected": [
+        "QUA-006"
+      ],
+      "departments": [
+        "QUA"
+      ],
+      "retrieved": [
+        "QUA-006",
+        "QUA-006",
+        "QUA-006",
+        "QUA-006",
+        "QUA-006",
+        "QUA-002",
+        "QUA-006",
+        "QUA-007",
+        "QUA-003",
+        "QUA-005"
+      ],
+      "rank": 1,
+      "top_score": 0.8427
+    },
+    {
+      "id": "q26",
+      "category": "factual",
+      "question": "Qual é o horário de trabalho na sexta-feira?",
+      "expected": [
+        "RH-001"
+      ],
+      "departments": [
+        "RH"
+      ],
+      "retrieved": [
+        "RH-001",
+        "RH-006",
+        "RH-006",
+        "RH-006",
+        "RH-001",
+        "RH-002",
+        "RH-005",
+        "RH-001",
+        "RH-005",
+        "RH-004"
+      ],
+      "rank": 1,
+      "top_score": 0.8364
+    },
+    {
+      "id": "q27",
+      "category": "factual",
+      "question": "Em quantas partes posso dividir minhas férias?",
+      "expected": [
+        "RH-001"
+      ],
+      "departments": [
+        "RH"
+      ],
+      "retrieved": [
+        "RH-001",
+        "RH-001",
+        "RH-005",
+        "RH-006",
+        "RH-006",
+        "RH-005",
+        "RH-002",
+        "RH-003",
+        "RH-006",
+        "RH-004"
+      ],
+      "rank": 1,
+      "top_score": 0.8579
+    },
+    {
+      "id": "q28",
+      "category": "factual",
+      "question": "Quem pode trabalhar em home office?",
+      "expected": [
+        "RH-002"
+      ],
+      "departments": [
+        "RH"
+      ],
+      "retrieved": [
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-003",
+        "RH-001"
+      ],
+      "rank": 1,
+      "top_score": 0.846
+    },
+    {
+      "id": "q29",
+      "category": "factual",
+      "question": "Qual a velocidade mínima de internet exigida para trabalhar em casa?",
+      "expected": [
+        "RH-002"
+      ],
+      "departments": [
+        "RH"
+      ],
+      "retrieved": [
+        "RH-002",
+        "RH-001",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-001",
+        "RH-006"
+      ],
+      "rank": 1,
+      "top_score": 0.8396
+    },
+    {
+      "id": "q30",
+      "category": "factual",
+      "question": "Quem tem direito ao auxílio educação?",
+      "expected": [
+        "RH-003"
+      ],
+      "departments": [
+        "RH"
+      ],
+      "retrieved": [
+        "RH-003",
+        "RH-003",
+        "RH-003",
+        "RH-001",
+        "RH-002",
+        "RH-003",
+        "RH-001",
+        "RH-006",
+        "RH-003",
+        "RH-006"
+      ],
+      "rank": 1,
+      "top_score": 0.8314
+    },
+    {
+      "id": "q31",
+      "category": "factual",
+      "question": "Qual o prazo para a empresa pagar as verbas rescisórias?",
+      "expected": [
+        "RH-005"
+      ],
+      "departments": [
+        "RH"
+      ],
+      "retrieved": [
+        "RH-005",
+        "RH-005",
+        "RH-005",
+        "RH-003",
+        "RH-002",
+        "RH-003",
+        "RH-002",
+        "RH-001",
+        "RH-005",
+        "RH-004"
+      ],
+      "rank": 1,
+      "top_score": 0.8599
+    },
+    {
+      "id": "q32",
+      "category": "factual",
+      "question": "Quantos caracteres a senha precisa ter no mínimo?",
+      "expected": [
+        "TI-001"
+      ],
+      "departments": [
+        "TI"
+      ],
+      "retrieved": [
+        "TI-001",
+        "TI-001",
+        "TI-006",
+        "TI-001",
+        "TI-001",
+        "TI-001",
+        "TI-006",
+        "TI-001",
+        "TI-003",
+        "TI-006"
+      ],
+      "rank": 1,
+      "top_score": 0.8751
+    },
+    {
+      "id": "q33",
+      "category": "factual",
+      "question": "Depois de quantos dias sem login uma conta de usuário é desativada?",
+      "expected": [
+        "TI-002"
+      ],
+      "departments": [
+        "TI"
+      ],
+      "retrieved": [
+        "TI-006",
+        "TI-001",
+        "TI-002",
+        "TI-006",
+        "TI-005",
+        "TI-003",
+        "TI-001",
+        "TI-002",
+        "TI-001",
+        "TI-005"
+      ],
+      "rank": 3,
+      "top_score": 0.8148
+    },
+    {
+      "id": "q34",
+      "category": "factual",
+      "question": "Por quanto tempo ficam guardados os backups do ERP financeiro?",
+      "expected": [
+        "TI-003"
+      ],
+      "departments": [
+        "TI"
+      ],
+      "retrieved": [
+        "TI-003",
+        "TI-003",
+        "TI-003",
+        "TI-001",
+        "TI-002",
+        "TI-001",
+        "TI-002",
+        "TI-006",
+        "TI-004",
+        "TI-003"
+      ],
+      "rank": 1,
+      "top_score": 0.8756
+    },
+    {
+      "id": "q35",
+      "category": "factual",
+      "question": "Posso salvar arquivos da empresa no meu Google Drive pessoal?",
+      "expected": [
+        "TI-004"
+      ],
+      "departments": [
+        "TI"
+      ],
+      "retrieved": [
+        "TI-004",
+        "TI-004",
+        "TI-001",
+        "TI-004",
+        "TI-003",
+        "TI-003",
+        "TI-003",
+        "TI-006",
+        "TI-004",
+        "TI-003"
+      ],
+      "rank": 1,
+      "top_score": 0.8453
+    },
+    {
+      "id": "q36",
+      "category": "factual",
+      "question": "Em quanto tempo um incidente crítico de TI precisa ser resolvido?",
+      "expected": [
+        "TI-005"
+      ],
+      "departments": [
+        "TI"
+      ],
+      "retrieved": [
+        "TI-005",
+        "TI-005",
+        "TI-005",
+        "TI-005",
+        "TI-003",
+        "TI-006",
+        "TI-004",
+        "TI-001",
+        "TI-005",
+        "TI-003"
+      ],
+      "rank": 1,
+      "top_score": 0.8558
+    },
+    {
+      "id": "q37",
+      "category": "codigo",
+      "question": "O que diz o procedimento QUA-004?",
+      "expected": [
+        "QUA-004"
+      ],
+      "departments": [
+        "QUA"
+      ],
+      "retrieved": [
+        "QUA-004",
+        "QUA-006",
+        "QUA-007",
+        "QUA-003",
+        "QUA-005",
+        "QUA-007",
+        "QUA-002",
+        "QUA-003",
+        "QUA-002",
+        "QUA-004"
+      ],
+      "rank": 1,
+      "top_score": 0.8549
+    },
+    {
+      "id": "q38",
+      "category": "codigo",
+      "question": "Qual é o objetivo do TI-002?",
+      "expected": [
+        "TI-002"
+      ],
+      "departments": [
+        "TI"
+      ],
+      "retrieved": [
+        "TI-006",
+        "TI-002",
+        "TI-005",
+        "TI-002",
+        "TI-003",
+        "TI-004",
+        "TI-001",
+        "TI-005",
+        "TI-003",
+        "TI-005"
+      ],
+      "rank": 2,
+      "top_score": 0.8252
+    },
+    {
+      "id": "q39",
+      "category": "codigo",
+      "question": "O que a FIN-002 define para compras emergenciais?",
+      "expected": [
+        "FIN-002"
+      ],
+      "departments": [
+        "FIN"
+      ],
+      "retrieved": [
+        "FIN-002",
+        "FIN-002",
+        "FIN-002",
+        "FIN-005",
+        "FIN-001",
+        "FIN-003",
+        "FIN-002",
+        "FIN-004",
+        "FIN-002",
+        "FIN-004"
+      ],
+      "rank": 1,
+      "top_score": 0.8527
+    },
+    {
+      "id": "q40",
+      "category": "multi_doc",
+      "question": "Quando um colaborador é desligado, em quanto tempo os acessos dele aos sistemas são removidos?",
+      "expected": [
+        "RH-005",
+        "TI-002"
+      ],
+      "departments": [
+        "RH",
+        "TI"
+      ],
+      "retrieved": [
+        "RH-005",
+        "RH-005",
+        "TI-002",
+        "TI-002",
+        "RH-004",
+        "TI-002",
+        "RH-001",
+        "TI-002",
+        "TI-005",
+        "RH-006"
+      ],
+      "rank": 1,
+      "top_score": 0.8713
+    },
+    {
+      "id": "q41",
+      "category": "sem_resposta",
+      "question": "Quantos dias por semana posso trabalhar de home office?",
+      "expected": [],
+      "departments": null,
+      "retrieved": [
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-002",
+        "RH-004",
+        "RH-001",
+        "RH-002",
+        "RH-006",
+        "TI-006",
+        "RH-002"
+      ],
+      "rank": null,
+      "top_score": 0.8531
+    },
+    {
+      "id": "q42",
+      "category": "sem_resposta",
+      "question": "Qual é o valor do vale-refeição?",
+      "expected": [],
+      "departments": null,
+      "retrieved": [
+        "RH-003",
+        "RH-003",
+        "FIN-005",
+        "RH-001",
+        "FIN-001",
+        "FIN-001",
+        "COM-004",
+        "FIN-002",
+        "RH-003",
+        "FIN-005"
+      ],
+      "rank": null,
+      "top_score": 0.8298
+    },
+    {
+      "id": "q43",
+      "category": "sem_resposta",
+      "question": "A empresa paga participação nos lucros (PLR)?",
+      "expected": [],
+      "departments": null,
+      "retrieved": [
+        "RH-003",
+        "FIN-001",
+        "FIN-004",
+        "FIN-001",
+        "RH-003",
+        "RH-001",
+        "JUR-001",
+        "FIN-003",
+        "TI-004",
+        "FIN-001"
+      ],
+      "rank": null,
+      "top_score": 0.8268
+    },
+    {
+      "id": "q44",
+      "category": "sem_resposta",
+      "question": "Como faço para solicitar licença-maternidade?",
+      "expected": [],
+      "departments": null,
+      "retrieved": [
+        "COM-005",
+        "TI-004",
+        "RH-003",
+        "FIN-004",
+        "RH-003",
+        "PRD-001",
+        "RH-001",
+        "RH-002",
+        "TI-002",
+        "RH-001"
+      ],
+      "rank": null,
+      "top_score": 0.8287
+    },
+    {
+      "id": "q45",
+      "category": "sem_resposta",
+      "question": "Qual é a cotação do dólar hoje?",
+      "expected": [],
+      "departments": null,
+      "retrieved": [
+        "COM-001",
+        "FIN-002",
+        "COM-005",
+        "COM-004",
+        "FIN-005",
+        "FIN-005",
+        "RH-005",
+        "JUR-001",
+        "FIN-005",
+        "QUA-002"
+      ],
+      "rank": null,
+      "top_score": 0.8028
+    },
+    {
+      "id": "m01",
+      "category": "multiformato",
+      "question": "Qual é o valor máximo da diária de hotel em viagem para uma capital?",
+      "expected": [
+        "FIN-005"
+      ],
+      "departments": [
+        "FIN"
+      ],
+      "retrieved": [
+        "FIN-005",
+        "FIN-005",
+        "FIN-001",
+        "FIN-001",
+        "FIN-005",
+        "FIN-001",
+        "FIN-001",
+        "FIN-001",
+        "FIN-002",
+        "FIN-004"
+      ],
+      "rank": 1,
+      "top_score": 0.8625
+    },
+    {
+      "id": "m02",
+      "category": "multiformato",
+      "question": "Quanto a empresa reembolsa por quilômetro rodado com carro próprio?",
+      "expected": [
+        "FIN-005"
+      ],
+      "departments": [
+        "FIN"
+      ],
+      "retrieved": [
+        "FIN-005",
+        "FIN-001",
+        "FIN-001",
+        "FIN-001",
+        "FIN-004",
+        "FIN-001",
+        "FIN-004",
+        "FIN-001",
+        "FIN-004",
+        "FIN-001"
+      ],
+      "rank": 1,
+      "top_score": 0.8931
+    },
+    {
+      "id": "m03",
+      "category": "multiformato",
+      "question": "A que horas começa o tour pela fábrica no primeiro dia de trabalho?",
+      "expected": [
+        "RH-006"
+      ],
+      "departments": [
+        "RH"
+      ],
+      "retrieved": [
+        "RH-006",
+        "RH-004",
+        "RH-004",
+        "RH-004",
+        "RH-001",
+        "RH-001",
+        "RH-001",
+        "RH-006",
+        "RH-006",
+        "RH-004"
+      ],
+      "rank": 1,
+      "top_score": 0.8806
+    },
+    {
+      "id": "m04",
+      "category": "multiformato",
+      "question": "Por quanto tempo o padrinho acompanha o novo colaborador?",
+      "expected": [
+        "RH-006"
+      ],
+      "departments": [
+        "RH"
+      ],
+      "retrieved": [
+        "RH-006",
+        "RH-004",
+        "RH-001",
+        "RH-001",
+        "RH-004",
+        "RH-001",
+        "RH-004",
+        "RH-006",
+        "RH-001",
+        "RH-005"
+      ],
+      "rank": 1,
+      "top_score": 0.9115
+    },
+    {
+      "id": "m05",
+      "category": "multiformato",
+      "question": "Depois de quanto tempo sem uso a VPN desconecta sozinha?",
+      "expected": [
+        "TI-006"
+      ],
+      "departments": [
+        "TI"
+      ],
+      "retrieved": [
+        "TI-006",
+        "TI-006",
+        "TI-006",
+        "TI-001",
+        "TI-006",
+        "TI-004",
+        "TI-004",
+        "TI-004",
+        "TI-002",
+        "TI-001"
+      ],
+      "rank": 1,
+      "top_score": 0.8716
+    },
+    {
+      "id": "m06",
+      "category": "multiformato",
+      "question": "O que significa o erro E-403 ao conectar na VPN?",
+      "expected": [
+        "TI-006"
+      ],
+      "departments": [
+        "TI"
+      ],
+      "retrieved": [
+        "TI-006",
+        "TI-006",
+        "TI-006",
+        "TI-004",
+        "TI-001",
+        "TI-003",
+        "TI-006",
+        "TI-002",
+        "TI-003",
+        "TI-004"
+      ],
+      "rank": 1,
+      "top_score": 0.8981
+    },
+    {
+      "id": "m07",
+      "category": "multiformato",
+      "question": "O que é PPAP?",
+      "expected": [
+        "QUA-007"
+      ],
+      "departments": [
+        "QUA"
+      ],
+      "retrieved": [
+        "QUA-007",
+        "QUA-007",
+        "QUA-004",
+        "QUA-005",
+        "QUA-005",
+        "QUA-002",
+        "QUA-002",
+        "QUA-002",
+        "QUA-001",
+        "QUA-006"
+      ],
+      "rank": 1,
+      "top_score": 0.8301
+    },
+    {
+      "id": "m08",
+      "category": "multiformato",
+      "question": "Em quanto tempo o inspetor deve registrar a liberação do lote no ERP depois da aprovação na inspeção final?",
+      "expected": [
+        "PRD-005"
+      ],
+      "departments": [
+        "PRD"
+      ],
+      "retrieved": [
+        "PRD-005",
+        "PRD-004",
+        "PRD-005",
+        "PRD-004",
+        "PRD-004",
+        "PRD-003",
+        "PRD-002",
+        "PRD-003",
+        "PRD-004",
+        "PRD-004"
+      ],
+      "rank": 1,
+      "top_score": 0.9016
+    },
+    {
+      "id": "m09",
+      "category": "multiformato",
+      "question": "Qual é a tolerância de quantidade aceita no recebimento de materiais?",
+      "expected": [
+        "COM-005"
+      ],
+      "departments": [
+        "COM"
+      ],
+      "retrieved": [
+        "COM-005",
+        "COM-005",
+        "COM-005",
+        "COM-001",
+        "COM-003",
+        "COM-003",
+        "COM-001",
+        "COM-002",
+        "COM-002",
+        "COM-001"
+      ],
+      "rank": 1,
+      "top_score": 0.8514
+    },
+    {
+      "id": "m10",
+      "category": "multiformato",
+      "question": "Qual é o horário de recebimento de materiais no almoxarifado?",
+      "expected": [
+        "COM-005"
+      ],
+      "departments": [
+        "COM"
+      ],
+      "retrieved": [
+        "COM-005",
+        "COM-001",
+        "COM-001",
+        "COM-005",
+        "COM-003",
+        "COM-005",
+        "COM-003",
+        "COM-002",
+        "COM-002",
+        "COM-004"
+      ],
+      "rank": 1,
+      "top_score": 0.8916
+    }
+  ]
+}

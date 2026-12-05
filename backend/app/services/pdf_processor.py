@@ -22,6 +22,9 @@ DEPARTMENTS = {
     "TI": "Tecnologia da Informação",
 }
 
+# Departamento dos arquivos fora do padrão de nome
+UNKNOWN_DEPARTMENT = "OUTROS"
+
 # "RH-002 - Política de Home Office.pdf" -> ("RH-002", "RH", "Política de Home Office")
 _DOC_NAME_PATTERN = re.compile(r"^(?P<code>(?P<dept>[A-Z]{2,4})-\d{3})\s*-\s*(?P<title>.+)$")
 
@@ -41,7 +44,7 @@ def parse_document_name(file_name: str) -> DocumentInfo:
     stem = Path(file_name).stem
     match = _DOC_NAME_PATTERN.match(stem)
     if not match:
-        return DocumentInfo(doc_code=stem, department="OUTROS", title=stem)
+        return DocumentInfo(doc_code=stem, department=UNKNOWN_DEPARTMENT, title=stem)
     return DocumentInfo(match["code"], match["dept"], match["title"].strip())
 
 

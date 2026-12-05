@@ -108,18 +108,18 @@ Para experimentar o projeto imediatamente sem a necessidade de instalar Python, 
 
 ## 🗺️ Guia Sequencial de Construção por Fases (`GUIDES/`)
 
-Para desenvolvedores e entusiastas que desejam entender ou reproduzir o processo de construção do KnowledgeHub AI, cada etapa do MVP foi documentada em detalhes na pasta `GUIDES/`:
+Para desenvolvedores e entusiastas que desejam entender ou reproduzir o processo de construção do KnowledgeHub AI, cada fase foi documentada em detalhes na pasta `GUIDES/`. A Fase 1 (MVP) foi construída em sete etapas, cada uma com seu guia; a Fase 2 tem um guia único, com as etapas 2.1 a 2.6:
 
-| Fase | Descrição da Etapa | Documento de Guia Passo a Passo | Status |
-| :---: | :--- | :--- | :---: |
-| **01** | Setup do Ambiente, Infraestrutura & Backend | 📜 [**PROJECT.md**](GUIDES/PROJECT.md) & ⚙️ [**TECHNOLOGY_STACK.md**](GUIDES/TECHNOLOGY_STACK.md) | 🟢 Concluída |
-| **02** | Ingestão, Extração de PDFs & Chunking | 📑 [**DOCUMENT_PROCESSING.md**](GUIDES/DOCUMENT_PROCESSING.md) | 🟢 Concluída |
-| **03** | Embeddings Locais & Motor de Recuperação | 🔍 [**Fase 3 — Motor de Recuperação**](GUIDES/PHASE-3-RETRIEVAL.md) | 🟢 Concluída |
-| **04** | Pipeline RAG & Integração LLM Gemini | 🤖 [**Geração RAG com Google Gemini**](GUIDES/Geração%20RAG%20com%20Google%20Gemini.md) | 🟢 Concluída |
-| **05** | Exposição via FastAPI Production-Grade | ⚡ [**Resumo de Execução - Fase 5: FastAPI**](GUIDES/PHASE_5_FastAPI.md) | 🟢 Concluída |
-| **06 & 07** | Interface Web (Streamlit) & Validação E2E | 🖥️ [**Fase 6 & 7 — Interface Web e Validação E2E**](GUIDES/PHASE%206_7.MD) | 🟢 Concluída |
-| **1.5** | Consolidação: dependências, configuração única, ingestão unificada, testes automatizados e CI | 📊 [**PROGRESS.md**](GUIDES/PROGRESS.md) | 🟢 Concluída |
-| **FASE 2** | Roadmap de RAG Avançado, Multimodal & Avaliação | 🗺️ [**Fase 2 - RAG Avaliacao Corporativa**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md) | 🟡 Em Andamento (2.1 a 2.5 concluídas; falta o filtro por departamento) |
+| Fase | Etapa | Descrição | Documento de Guia Passo a Passo | Status |
+| :---: | :---: | :--- | :--- | :---: |
+| **1 — MVP** | 01 | Setup do Ambiente, Infraestrutura & Backend | 📜 [**PROJECT.md**](GUIDES/PROJECT.md) & ⚙️ [**TECHNOLOGY_STACK.md**](GUIDES/TECHNOLOGY_STACK.md) | 🟢 Concluída |
+| **1 — MVP** | 02 | Ingestão, Extração de PDFs & Chunking | 📑 [**DOCUMENT_PROCESSING.md**](GUIDES/DOCUMENT_PROCESSING.md) | 🟢 Concluída |
+| **1 — MVP** | 03 | Embeddings Locais & Motor de Recuperação | 🔍 [**Fase 3 — Motor de Recuperação**](GUIDES/PHASE-3-RETRIEVAL.md) | 🟢 Concluída |
+| **1 — MVP** | 04 | Pipeline RAG & Integração LLM Gemini | 🤖 [**Geração RAG com Google Gemini**](GUIDES/Geração%20RAG%20com%20Google%20Gemini.md) | 🟢 Concluída |
+| **1 — MVP** | 05 | Exposição via FastAPI Production-Grade | ⚡ [**Resumo de Execução - Fase 5: FastAPI**](GUIDES/PHASE_5_FastAPI.md) | 🟢 Concluída |
+| **1 — MVP** | 06 e 07 | Interface Web (Streamlit) & Validação E2E | 🖥️ [**Fase 6 & 7 — Interface Web e Validação E2E**](GUIDES/PHASE%206_7.md) | 🟢 Concluída |
+| **1.5 — Consolidação** | — | Dependências, configuração única, ingestão unificada, testes automatizados e CI | 📊 [**PROGRESS.md**](GUIDES/PROGRESS.md) | 🟢 Concluída |
+| **2 — RAG Avançado** | 2.1 a 2.6 | Metadados e gold dataset, busca híbrida, avaliação com LLM como juiz, fallback e autocorreção, multiformato e filtro por departamento | 🗺️ [**Fase 2 - RAG Avaliacao Corporativa**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md) | 🟢 Concluída |
 
 ---
 
@@ -216,7 +216,7 @@ Os testes usam dublês para o ChromaDB, o LLM e o PostgreSQL: rodam em segundos,
 Com a entrega do MVP funcional da Fase 1, a próxima etapa de desenvolvimento está detalhada no [**Fase 2 - RAG Avaliacao Corporativa.md**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md), englobando as seguintes evoluções de engenharia:
 
 1. ✅ **Busca Híbrida (Dense + Sparse Retrieval)** — concluída na Fase 2.2: Combinação do motor vetorial ChromaDB com busca por palavras-chave via **BM25** e fusão por *Reciprocal Rank Fusion (RRF)* para garantir recuperação exata de códigos e siglas corporativas.
-2. **Filtros Dinâmicos por Metadados** — próxima etapa: Filtragem pré-busca por departamento (ex: `RH`, `Financeiro`, `Jurídico`) garantindo isolamento de contexto.
+2. ✅ **Filtros Dinâmicos por Metadados** — concluída na Fase 2.6: Filtragem pré-busca por departamento (ex: `RH`, `Financeiro`, `Jurídico`) garantindo isolamento de contexto.
 3. ✅ **Avaliação Automatizada (*LLM as a Judge* / *Ragas*)** — concluída na Fase 2.3: Criação de dataset de teste de referência (*Gold Standard*) para medição contínua de fidelidade (*faithfulness*), relevância (*answer relevance*) e precisão de contexto.
 4. ✅ **Auto-Correção e Fallback (Self-Corrective RAG)** — concluída na Fase 2.4: Verificação de limiares de relevância para acionamento de guardrails quando a base documental não contiver a resposta desejada.
 5. ✅ **Ingestão Multiformato & RAG Multimodal** — concluída na Fase 2.5: Leitura de Word, PowerPoint, Excel, TXT/Markdown e imagens, com PDFs escaneados e imagens transcritos pelo modelo de visão do mesmo provedor do LLM (transcrições em cache).

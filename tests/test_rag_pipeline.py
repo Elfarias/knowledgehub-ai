@@ -54,8 +54,9 @@ class FakeRetriever:
         self.ranking = ranking
         self.calls = []
 
-    def query_similarity(self, query, n_results=3):
+    def query_similarity(self, query, n_results=3, departments=None):
         self.calls.append(n_results)
+        self.departments = departments
         return self.ranking[:n_results]
 
 
@@ -151,6 +152,15 @@ def test_contexto_ampliado_tem_teto(store):
     pipeline = RAGPipeline(FakeRetriever(many), FakeStore(many), llm)
     pipeline.answer("algo", top_k=5)
     assert len(llm.contexts[1]) <= 15
+
+
+def test_filtro_de_departamento_chega_as_duas_buscas(store):
+    llm = ScriptedLLM(f"{NO_ANSWER_MARKER} Não encontrei.", "Achei.")
+    retriever = FakeRetriever(RANKING)
+    RAGPipeline(retriever, store, llm).answer("meta NPS?", top_k=5, departments=["QUA"])
+    # a segunda tentativa (contexto ampliado) também respeita o filtro
+    assert retriever.calls == [5, 10]
+    assert retriever.departments == ["QUA"]
 
 
 def test_busca_vazia_nao_chama_o_llm():
