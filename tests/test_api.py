@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from app import main
 from app.core.database import get_db
 from app.modules.chat.models import QueryLogModel
+from app.services.rag_pipeline import NO_CONTEXT_ANSWER
 from conftest import FakeLLM, FakeSession, FakeVectorStore, make_chunk
 
 
@@ -84,6 +85,8 @@ def test_query_responde_com_fontes_e_grava_auditoria(make_client, sample_chunks,
     assert response.status_code == 200
     body = response.json()
     assert body["answer"] == llm.answer
+    assert body["answer_found"] is True
+    assert body["context_expanded"] is False
     assert len(body["sources"]) == 2
     assert set(body["sources"][0]) == {"source", "page", "excerpt", "score"}
 
@@ -98,6 +101,7 @@ def test_query_responde_com_fontes_e_grava_auditoria(make_client, sample_chunks,
     assert log.query == "Quem pode fazer home office?"
     assert log.answer == llm.answer
     assert log.sources == body["sources"]
+    assert log.answer_found is True
 
 
 def test_query_repassa_top_k_para_a_busca(make_client, sample_chunks):
@@ -118,9 +122,21 @@ def test_query_sem_contexto_nao_chama_o_llm(make_client, session):
     response = make_client(chunks=[], llm=llm).post("/api/v1/query", json={"query": "algo"})
 
     assert response.status_code == 200
-    assert response.json() == {"query": "algo", "answer": main.NO_CONTEXT_ANSWER, "sources": []}
+    assert response.json() == {"query": "algo", "answer": NO_CONTEXT_ANSWER, "sources": [],
+                               "answer_found": False, "context_expanded": False}
     assert llm.calls == []
     assert session.commits == 1  # mesmo sem resposta, a consulta é auditada
+    assert session.added[0].answer_found is False
+
+
+def test_query_sem_resposta_remove_marcador_e_sinaliza(make_client, sample_chunks, session):
+    llm = FakeLLM(answer="[SEM_RESPOSTA] Não possuo essa informação nos documentos internos.")
+    response = make_client(sample_chunks, llm).post("/api/v1/query", json={"query": "Qual o valor do VR?"})
+
+    body = response.json()
+    assert body["answer"] == "Não possuo essa informação nos documentos internos."
+    assert body["answer_found"] is False
+    assert session.added[0].answer_found is False  # lacuna registrada na auditoria
 
 
 @pytest.mark.parametrize("payload", [

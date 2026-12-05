@@ -22,6 +22,10 @@ class FakeVectorStore:
         self.calls.append((query_text, n_results))
         return self.chunks[:n_results]
 
+    def get_chunks(self, ids):
+        by_id = {c["id"]: c for c in self.chunks}
+        return [by_id[i] for i in ids if i in by_id]
+
     def count(self) -> int:
         return len(self.chunks)
 

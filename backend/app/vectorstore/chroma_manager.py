@@ -102,6 +102,17 @@ class ChromaManager:
             for i, d, m in zip(results["ids"], results["documents"], results["metadatas"])
         ]
 
+    def get_chunks(self, ids: List[str]) -> List[Dict[str, Any]]:
+        """Chunks pelos IDs, na ordem pedida; IDs inexistentes são ignorados. Sem "distance"."""
+        if not ids:
+            return []
+        results = self.collection.get(ids=ids, include=["documents", "metadatas"])
+        found = {
+            i: {"id": i, "text": d or "", "metadata": m or {}}
+            for i, d, m in zip(results["ids"], results["documents"], results["metadatas"])
+        }
+        return [found[i] for i in ids if i in found]
+
     def distances_for_ids(self, query_embedding: List[float], ids: List[str]) -> Dict[str, float]:
         """
         Distância cosseno entre a pergunta e chunks específicos.

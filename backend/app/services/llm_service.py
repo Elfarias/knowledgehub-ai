@@ -6,19 +6,36 @@ Usa o cliente `openai`, que fala com qualquer provedor de API compatível com Op
 LLM_BASE_URL e LLM_MODEL no .env.
 """
 
-from typing import Any, Dict, List, Optional
+import re
+from typing import Any, Dict, List, Optional, Tuple
 
 from openai import OpenAI
 
 from app.core.config import settings
+
+# Marcador que o LLM coloca no início da resposta quando o contexto não permite
+# responder. A API o remove do texto e devolve answer_found=False (Fase 2.4).
+NO_ANSWER_MARKER = "[SEM_RESPOSTA]"
+_NO_ANSWER_PATTERN = re.compile(r"^[\s*_>#]*\[\s*SEM[_ ]RESPOSTA\s*\][\s*_:.\-–—]*", re.IGNORECASE)
 
 SYSTEM_PROMPT = """Você é o KnowledgeHub AI, um assistente especialista em responder dúvidas corporativas com base estrita nos documentos fornecidos.
 
 DIRETRIZES OBRIGATÓRIAS:
 1. Responda à pergunta do usuário utilizando APENAS as informações presentes no CONTEXTO.
 2. Para cada afirmação principal, cite a fonte exata e a página (exemplo: [Nome_do_Arquivo.pdf, Pág. X]).
-3. Se o contexto não contiver informações suficientes, declare claramente que não possui essa informação nos documentos internos.
-4. Mantenha um tom profissional, direto e conciso."""
+3. Se o contexto não contiver a informação pedida, comece a resposta EXATAMENTE com "{NO_ANSWER_MARKER}" e, em seguida, declare em uma ou duas frases que não possui essa informação nos documentos internos (pode citar o que os documentos dizem de relacionado). Nunca invente valores, prazos ou regras.
+4. Mantenha um tom profissional, direto e conciso.""".replace("{NO_ANSWER_MARKER}", NO_ANSWER_MARKER)
+
+
+def split_no_answer(text: str) -> Tuple[bool, str]:
+    """
+    Separa o marcador de "sem resposta" do texto do LLM.
+    Devolve (answer_found, texto_sem_marcador). Tolera markdown em volta ("**[SEM_RESPOSTA]**").
+    """
+    match = _NO_ANSWER_PATTERN.match(text or "")
+    if not match:
+        return True, (text or "").strip()
+    return False, text[match.end():].strip()
 
 
 class LLMService:

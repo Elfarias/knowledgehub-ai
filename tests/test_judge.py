@@ -103,3 +103,26 @@ def test_resumo_vazio():
     s = summarize_judgments([])
     assert s["respondiveis"] == {"n": 0}
     assert s["sem_resposta"]["recusas_corretas"] is None
+
+
+def test_resumo_mede_marcador_e_segunda_tentativa():
+    def r(answer_found, recusou, expanded=False):
+        item = result("factual", "correta", recusou=recusou)
+        item.update(answer_found=answer_found, context_expanded=expanded)
+        return item
+
+    s = summarize_judgments([
+        r(True, False),                  # respondeu e o juiz concorda
+        r(False, True, expanded=True),   # marcou sem resposta, juiz concorda, 2ª tentativa não resolveu
+        r(True, False, expanded=True),   # resgatada pela 2ª tentativa
+        r(True, True),                   # recusou sem marcador: discordância
+    ])
+    assert s["deteccao_sem_resposta"] == pytest.approx(0.75)
+    assert s["segundas_tentativas"] == 2
+    assert s["resgatadas"] == 1
+
+
+def test_resumo_sem_campos_da_fase_2_4():
+    s = summarize_judgments([result("factual", "correta")])
+    assert s["deteccao_sem_resposta"] is None
+    assert s["segundas_tentativas"] == 0

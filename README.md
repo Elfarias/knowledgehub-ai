@@ -118,7 +118,7 @@ Para desenvolvedores e entusiastas que desejam entender ou reproduzir o processo
 | **05** | Exposição via FastAPI Production-Grade | ⚡ [**Resumo de Execução - Fase 5: FastAPI**](GUIDES/PHASE_5_FastAPI.md) | 🟢 Concluída |
 | **06 & 07** | Interface Web (Streamlit) & Validação E2E | 🖥️ [**Fase 6 & 7 — Interface Web e Validação E2E**](GUIDES/PHASE%206_7.MD) | 🟢 Concluída |
 | **1.5** | Consolidação: dependências, configuração única, ingestão unificada, testes automatizados e CI | 📊 [**PROGRESS.md**](GUIDES/PROGRESS.md) | 🟢 Concluída |
-| **FASE 2** | Roadmap de RAG Avançado, Multimodal & Avaliação | 🗺️ [**Fase 2 - RAG Avaliacao Corporativa**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md) | 🟡 Em Andamento (2.1 a 2.3 concluídas) |
+| **FASE 2** | Roadmap de RAG Avançado, Multimodal & Avaliação | 🗺️ [**Fase 2 - RAG Avaliacao Corporativa**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md) | 🟡 Em Andamento (2.1 a 2.4 concluídas) |
 
 ---
 
@@ -213,7 +213,7 @@ Com a entrega do MVP funcional da Fase 1, a próxima etapa de desenvolvimento es
 1. ✅ **Busca Híbrida (Dense + Sparse Retrieval)** — concluída na Fase 2.2: Combinação do motor vetorial ChromaDB com busca por palavras-chave via **BM25** e fusão por *Reciprocal Rank Fusion (RRF)* para garantir recuperação exata de códigos e siglas corporativas.
 2. **Filtros Dinâmicos por Metadados:** Filtragem pré-busca por departamento (ex: `RH`, `Financeiro`, `Jurídico`) garantindo isolamento de contexto.
 3. ✅ **Avaliação Automatizada (*LLM as a Judge* / *Ragas*)** — concluída na Fase 2.3: Criação de dataset de teste de referência (*Gold Standard*) para medição contínua de fidelidade (*faithfulness*), relevância (*answer relevance*) e precisão de contexto.
-4. **Auto-Correção e Fallback (Self-Corrective RAG):** Verificação de limiares de relevância para acionamento de guardrails quando a base documental não contiver a resposta desejada.
+4. ✅ **Auto-Correção e Fallback (Self-Corrective RAG)** — concluída na Fase 2.4: Verificação de limiares de relevância para acionamento de guardrails quando a base documental não contiver a resposta desejada.
 5. **Ingestão Multiformato & RAG Multimodal:** Suporte estendido para leitura de arquivos Office (`.docx`, `.pptx`, `.xlsx`) e OCR/visão computacional via Gemini Vision para imagens e documentos escaneados.
 
 Para conferir o plano detalhado de tarefas e códigos de implementação, consulte o [**GUIDES/Fase 2 - RAG Avaliacao Corporativa.md**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md).

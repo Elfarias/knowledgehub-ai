@@ -137,9 +137,17 @@ def summarize_judgments(results: List[Dict[str, Any]]) -> Dict[str, Any]:
     for r in answerable:
         by_category[r["category"]].append(r)
 
+    # Fase 2.4: o marcador [SEM_RESPOSTA] do sistema concorda com a leitura do juiz?
+    flagged = [r for r in judged if "answer_found" in r]
+    detection = _rate([r["answer_found"] != r["judgment"]["recusou"] for r in flagged])
+    expanded = [r for r in flagged if r.get("context_expanded")]
+
     return {
         "avaliadas": len(judged),
         "erros": len(results) - len(judged),
+        "deteccao_sem_resposta": detection,
+        "segundas_tentativas": len(expanded),
+        "resgatadas": sum(1 for r in expanded if r["answer_found"]),
         "respondiveis": _summarize_answerable(answerable),
         "por_categoria": {cat: _summarize_answerable(rs) for cat, rs in sorted(by_category.items())},
         "sem_resposta": {

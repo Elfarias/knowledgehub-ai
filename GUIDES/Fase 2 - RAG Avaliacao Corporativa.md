@@ -378,6 +378,31 @@ Gerado com `python -m evaluation.evaluate_answers --top-k <3|5> --save`: para ca
 
 ---
 
+## 📈 Resultados da Fase 2.4 — Fallback e Autocorreção
+
+**Por que não um limiar de score:** a 2.1 mostrou que os scores de perguntas com e sem resposta se sobrepõem, e a 2.3 que o próprio LLM já recusa corretamente as perguntas sem resposta. Quem lê o texto (o LLM) decide se o contexto responde; o score só mede semelhança.
+
+**Como funciona:**
+1. O prompt instrui o LLM a começar com `[SEM_RESPOSTA]` quando o contexto não traz a informação. A API remove o marcador e devolve `answer_found: false`.
+2. Antes de desistir, uma 2ª tentativa com o contexto ampliado: 10 trechos da busca + o trecho anterior e o seguinte de cada um dos 5 primeiros (recupera tabelas cortadas pelo chunking), até 15 trechos.
+3. Se ainda não houver resposta, a interface mostra um aviso e lista as fontes como "documentos relacionados"; a auditoria grava `answer_found = false`, o que permite listar as lacunas da base documental.
+
+Gerado com `python -m evaluation.evaluate_answers --save` (relatório: [`answers_judge_k5_crag.json`](../evaluation/reports/answers_judge_k5_crag.json)):
+
+| Configuração | Corretas | Fidelidade | Recusas indevidas | Sem resposta recusadas | Marcador = juiz |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| 2.3: `top_k=5` | 98% | 1,00 | 0% | 100% | — |
+| **2.4: `top_k=5` + autocorreção** | **95%** | **1,00** | **0%** | **100%** | **100%** |
+
+**Leitura dos resultados:**
+
+1. **O marcador é confiável:** em 45 de 45 perguntas, `answer_found` concordou com a leitura do juiz. A interface e a auditoria podem confiar nele.
+2. **A 2ª tentativa funciona quando há o que resgatar.** Com `top_k=5` ela só disparou nas 5 perguntas sem resposta e, corretamente, não inventou nada. Para ver o resgate, rodamos com `top_k=3`, que reproduz as falhas da 2.3: **q20 (NPS) e q21 (24 meses), antes recusadas, passaram a ser respondidas corretamente** na 2ª tentativa. Com o `top_k=5` padrão ela fica como rede de segurança, ao custo de uma chamada extra ao LLM só quando não há resposta.
+3. **A queda de 98% para 95% não vem da 2.4:** são as perguntas q30 e q37, parciais, nenhuma das quais passou pela 2ª tentativa (o código delas é idêntico ao da 2.3). A q30 alterna entre correta e parcial de uma rodada para outra: é a variação do próprio modelo, e cada pergunta vale 2,5 pontos.
+4. **A avaliação pegou um bug durante o desenvolvimento:** quando a 2ª tentativa também falhava, a primeira versão devolvia o texto escrito com 15 trechos junto das fontes da 1ª tentativa (5 trechos), e a resposta citava coisas que o usuário não via (fidelidade 0,70 nas perguntas sem resposta). Corrigido: nesse caso vale o texto da 1ª tentativa, coerente com as fontes mostradas (fidelidade 1,00).
+
+---
+
 ## 📊 Matriz Comparativa de Capacidades
 
 | Recurso / Funcionalidade | Fase 1 (MVP Atual) | Fase 2 (Evolução Completa) |
@@ -400,7 +425,8 @@ Gerado com `python -m evaluation.evaluate_answers --top-k <3|5> --save`: para ca
 - [x] **2.2.2** Implementar a fusão RRF em `backend/app/services/hybrid_retrieval.py` e usá-la na API (`RETRIEVAL_MODE=hybrid`, padrão). Resultado: ver *Resultados da Fase 2.2*.
 - [x] **2.3.1** Avaliação das respostas com LLM como juiz → [`evaluation/evaluate_answers.py`](../evaluation/evaluate_answers.py) e [`evaluation/judge.py`](../evaluation/judge.py), usando o mesmo cliente OpenAI-compatível do sistema (qualquer provedor, não só Gemini). Resultado: ver *Resultados da Fase 2.3*.
 - [x] **2.3.2** `top_k` padrão da API e da interface ajustado de 3 para 5, com base na avaliação.
-- [ ] **2.4.1** Adicionar verificação de `SCORE_THRESHOLD` com resposta segura de fallback.
+- [x] **2.4.1** Fallback com resposta segura → em vez de `SCORE_THRESHOLD` (descartado pelos dados da 2.1 e 2.3), o LLM marca `[SEM_RESPOSTA]` e a API devolve `answer_found`; aviso na interface e coluna `answer_found` na auditoria (migração Alembic).
+- [x] **2.4.2** Autocorreção (*Corrective RAG*) em [`backend/app/services/rag_pipeline.py`](../backend/app/services/rag_pipeline.py): sem resposta na 1ª tentativa → 2ª com contexto ampliado (10 trechos + vizinhos, teto de 15). Resultado: ver *Resultados da Fase 2.4*.
 - [ ] **2.5.1** Instalar `python-docx`, `python-pptx`, `openpyxl`, `Pillow`.
 - [ ] **2.5.2** Criar os parsers multiformato em `backend/app/services/parsers.py`.
 - [ ] **2.5.3** Criar o extrator multimodal de imagens em `backend/app/services/vision_parser.py`.

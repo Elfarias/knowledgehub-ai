@@ -4,7 +4,7 @@
 
 * **Status Atual:** MVP consolidado — Fases 1 a 7 + Fase 1.5 (consolidação) concluídas.
 * **Última Atualização:** 04/12/2026.
-* **Próxima Etapa:** Fase 2.4 — Fallback e autocorreção.
+* **Próxima Etapa:** Fase 2.5 — Ingestão multiformato e imagens.
 
 ## 2. Histórico de Entregas Realizadas
 
@@ -67,6 +67,14 @@
 * [x] `LLMService.chat()` genérico, usado pela geração e pelo juiz; `JUDGE_MODEL` opcional no `.env`.
 * [x] Resultado com `top_k=3`: 88% corretas, fidelidade 1,00. Os erros vinham de o trecho com a resposta ficar fora dos 3 primeiros.
 * [x] `top_k` padrão da API e da interface passou para 5: 98% corretas, 0% de recusas indevidas, perguntas sem resposta continuam 100% recusadas.
+
+### Sprint 8 — Fase 2.4: Fallback e Autocorreção
+* Status: **Concluída em 04/12/2026**
+* [x] Marcador `[SEM_RESPOSTA]` no prompt; a API o remove e devolve `answer_found` e `context_expanded`.
+* [x] `RAGPipeline`: sem resposta na 1ª tentativa → 2ª com 10 trechos + vizinhos (teto de 15). Configurável com `CORRECTIVE_RAG`.
+* [x] Interface: aviso quando a informação não está nos documentos; fontes viram "documentos relacionados".
+* [x] Auditoria: coluna `answer_found` em `query_logs` (migração Alembic `b7d41c2e9a10`), para listar as lacunas da base.
+* [x] Avaliação: marcador concorda com o juiz em 100%; 0% de recusas indevidas; sem resposta 100% recusadas com fidelidade 1,00; com `top_k=3`, a 2ª tentativa resgata q20 e q21.
 
 ## 3. Matriz de Acompanhamento do `IMPLEMENTATION-PLAN.md`
 
