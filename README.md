@@ -37,7 +37,7 @@ flowchart TD
             direction LR
             PG[(🗄️ PostgreSQL<br/>Logs & Auditoria)]
             CH[(🔍 ChromaDB<br/>Banco Vetorial)]
-            FS[(📄 Filesystem<br/>PDFs Originais)]
+            FS[(📄 Filesystem<br/>Documentos Originais)]
             EMB[🔤 Embeddings<br/>multilingual-e5-large]
         end
     end
@@ -119,7 +119,7 @@ Para desenvolvedores e entusiastas que desejam entender ou reproduzir o processo
 | **05** | Exposição via FastAPI Production-Grade | ⚡ [**Resumo de Execução - Fase 5: FastAPI**](GUIDES/PHASE_5_FastAPI.md) | 🟢 Concluída |
 | **06 & 07** | Interface Web (Streamlit) & Validação E2E | 🖥️ [**Fase 6 & 7 — Interface Web e Validação E2E**](GUIDES/PHASE%206_7.MD) | 🟢 Concluída |
 | **1.5** | Consolidação: dependências, configuração única, ingestão unificada, testes automatizados e CI | 📊 [**PROGRESS.md**](GUIDES/PROGRESS.md) | 🟢 Concluída |
-| **FASE 2** | Roadmap de RAG Avançado, Multimodal & Avaliação | 🗺️ [**Fase 2 - RAG Avaliacao Corporativa**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md) | 🟡 Em Andamento (2.1 a 2.4 concluídas) |
+| **FASE 2** | Roadmap de RAG Avançado, Multimodal & Avaliação | 🗺️ [**Fase 2 - RAG Avaliacao Corporativa**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md) | 🟡 Em Andamento (2.1 a 2.5 concluídas; falta o filtro por departamento) |
 
 ---
 
@@ -205,7 +205,7 @@ Para avaliar as **respostas** com um LLM como juiz (chama o LLM: ~110 requisiç�
 python -m evaluation.evaluate_answers --limit 5     # teste rápido
 python -m evaluation.evaluate_answers --save        # rodada completa (retome com --resume)
 ```
-Na última rodada, [98% das respostas estavam corretas, sem nenhuma alucinação](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md#-resultados-da-fase-23--avaliação-das-respostas-llm-como-juiz), e as perguntas sem resposta nos documentos foram todas recusadas.
+Na última rodada (Fase 2.5, 55 perguntas), [96% das respostas estavam corretas, sem nenhuma alucinação](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md#-resultados-da-fase-25--multiformato-e-imagens), todas as 10 perguntas sobre os formatos novos foram respondidas corretamente e as perguntas sem resposta nos documentos foram todas recusadas.
 
 Os testes usam dublês para o ChromaDB, o LLM e o PostgreSQL: rodam em segundos, sem chave de API, banco ou download do modelo. O mesmo par de comandos roda no **GitHub Actions** ([.github/workflows/ci.yml](.github/workflows/ci.yml)) a cada push no `master` e em todo pull request.
 
@@ -216,10 +216,10 @@ Os testes usam dublês para o ChromaDB, o LLM e o PostgreSQL: rodam em segundos,
 Com a entrega do MVP funcional da Fase 1, a próxima etapa de desenvolvimento está detalhada no [**Fase 2 - RAG Avaliacao Corporativa.md**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md), englobando as seguintes evoluções de engenharia:
 
 1. ✅ **Busca Híbrida (Dense + Sparse Retrieval)** — concluída na Fase 2.2: Combinação do motor vetorial ChromaDB com busca por palavras-chave via **BM25** e fusão por *Reciprocal Rank Fusion (RRF)* para garantir recuperação exata de códigos e siglas corporativas.
-2. **Filtros Dinâmicos por Metadados:** Filtragem pré-busca por departamento (ex: `RH`, `Financeiro`, `Jurídico`) garantindo isolamento de contexto.
+2. **Filtros Dinâmicos por Metadados** — próxima etapa: Filtragem pré-busca por departamento (ex: `RH`, `Financeiro`, `Jurídico`) garantindo isolamento de contexto.
 3. ✅ **Avaliação Automatizada (*LLM as a Judge* / *Ragas*)** — concluída na Fase 2.3: Criação de dataset de teste de referência (*Gold Standard*) para medição contínua de fidelidade (*faithfulness*), relevância (*answer relevance*) e precisão de contexto.
 4. ✅ **Auto-Correção e Fallback (Self-Corrective RAG)** — concluída na Fase 2.4: Verificação de limiares de relevância para acionamento de guardrails quando a base documental não contiver a resposta desejada.
-5. **Ingestão Multiformato & RAG Multimodal:** Suporte estendido para leitura de arquivos Office (`.docx`, `.pptx`, `.xlsx`) e OCR/visão computacional via Gemini Vision para imagens e documentos escaneados.
+5. ✅ **Ingestão Multiformato & RAG Multimodal** — concluída na Fase 2.5: Leitura de Word, PowerPoint, Excel, TXT/Markdown e imagens, com PDFs escaneados e imagens transcritos pelo modelo de visão do mesmo provedor do LLM (transcrições em cache).
 
 Para conferir o plano detalhado de tarefas e códigos de implementação, consulte o [**GUIDES/Fase 2 - RAG Avaliacao Corporativa.md**](GUIDES/Fase%202%20-%20RAG%20Avaliacao%20Corporativa.md).
 
