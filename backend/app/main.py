@@ -7,12 +7,12 @@ e um endpoint de diagnóstico do ChromaDB (somente em desenvolvimento).
 
 import logging
 from contextlib import asynccontextmanager
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -20,6 +20,7 @@ from app.core.database import get_db
 from app.modules.chat.service import create_query_log
 from app.services.hybrid_retrieval import HybridRetriever
 from app.services.llm_service import LLMService
+from app.services.pdf_processor import DEPARTMENTS, UNKNOWN_DEPARTMENT
 from app.services.rag_pipeline import RAGPipeline
 from app.vectorstore.chroma_manager import ChromaManager
 
@@ -55,7 +56,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="KnowledgeHub AI API",
     description="API corporativa de RAG com citação de fontes e auditoria em PostgreSQL.",
-    version="1.4.0",
+    version="1.5.0",
     lifespan=lifespan,
 )
 
@@ -86,6 +87,24 @@ class QueryRequest(BaseModel):
     # 5 e não 3: com 3 trechos, o trecho com a resposta às vezes fica de fora mesmo com o
     # documento certo no topo (avaliação da Fase 2.3: 88% de respostas corretas com 3, 98% com 5).
     top_k: int = Field(default=5, ge=1, le=20, description="Número de chunks a recuperar (1 a 20)")
+    # Fase 2.6: restringe a busca aos documentos desses departamentos. Vazio ou ausente = toda a base.
+    departments: Optional[List[str]] = Field(
+        default=None, max_length=len(DEPARTMENTS) + 1,
+        description="Siglas dos departamentos a consultar (ex.: [\"RH\", \"FIN\"]). Ausente = todos.",
+        examples=[["RH"]],
+    )
+
+    @field_validator("departments")
+    @classmethod
+    def normalize_departments(cls, value: Optional[List[str]]) -> Optional[List[str]]:
+        if not value:
+            return None
+        normalized = list(dict.fromkeys(d.strip().upper() for d in value))
+        unknown = [d for d in normalized if d not in DEPARTMENTS and d != UNKNOWN_DEPARTMENT]
+        if unknown:
+            raise ValueError(f"Departamento(s) desconhecido(s): {', '.join(unknown)}. "
+                             f"Válidos: {', '.join(DEPARTMENTS)}.")
+        return normalized
 
 
 class Source(BaseModel):
@@ -103,6 +122,14 @@ class QueryResponse(BaseModel):
     answer_found: bool = True
     # True = a primeira tentativa não achou a resposta e houve uma segunda, com mais contexto
     context_expanded: bool = False
+    # Departamentos aos quais a busca foi restrita (Fase 2.6); None = toda a base
+    departments: Optional[List[str]] = None
+
+
+class Department(BaseModel):
+    code: str
+    name: str
+    documents: int
 
 
 def build_sources(chunks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -150,6 +177,16 @@ def health_check(request: Request):
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Serviço degradado ou dependências inacessíveis.")
 
 
+@app.get("/api/v1/departments", response_model=List[Department], tags=["RAG Query"])
+def list_departments(request: Request):
+    """Departamentos com documentos indexados, para montar o filtro da consulta (Fase 2.6)."""
+    counts = request.app.state.vector_store.departments()
+    return [
+        Department(code=code, name=DEPARTMENTS.get(code, "Outros documentos"), documents=n)
+        for code, n in counts.items()
+    ]
+
+
 @app.get("/api/v1/debug/chroma", tags=["Debug"])
 def debug_chroma_collection(request: Request):
     """Amostra do conteúdo do ChromaDB (somente em desenvolvimento)."""
@@ -182,7 +219,7 @@ async def query_knowledge_base(
     try:
         # Busca e chamadas ao LLM são síncronas e lentas: rodam numa thread
         # para não bloquear o event loop (e as outras requisições) do FastAPI.
-        result = await run_in_threadpool(pipeline.answer, payload.query, payload.top_k)
+        result = await run_in_threadpool(pipeline.answer, payload.query, payload.top_k, payload.departments)
     except Exception:
         logger.exception("Erro ao processar a consulta RAG")
         raise HTTPException(
@@ -192,9 +229,10 @@ async def query_knowledge_base(
 
     sources = build_sources(result.chunks)
     await create_query_log(db=db, user_query=payload.query, llm_response=result.answer,
-                           sources=sources, answer_found=result.answer_found)
+                           sources=sources, answer_found=result.answer_found, departments=payload.departments)
 
-    logger.info("Consulta respondida (answer_found=%s, contexto ampliado=%s, %d fontes).",
-                result.answer_found, result.context_expanded, len(sources))
+    logger.info("Consulta respondida (answer_found=%s, contexto ampliado=%s, %d fontes, departamentos=%s).",
+                result.answer_found, result.context_expanded, len(sources), payload.departments or "todos")
     return QueryResponse(query=payload.query, answer=result.answer, sources=sources,
-                         answer_found=result.answer_found, context_expanded=result.context_expanded)
+                         answer_found=result.answer_found, context_expanded=result.context_expanded,
+                         departments=payload.departments)

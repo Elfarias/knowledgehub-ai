@@ -10,6 +10,8 @@ Uso (na raiz do projeto, com o ChromaDB já indexado):
     python -m evaluation.evaluate_retrieval --mode dense         # só embeddings
     python -m evaluation.evaluate_retrieval --mode sparse        # só BM25
     python -m evaluation.evaluate_retrieval --mode hybrid --save # grava reports/hybrid_rrf.json
+    python -m evaluation.evaluate_retrieval --filter-department  # cada pergunta filtrada pelo
+                                                                 # departamento do gabarito (Fase 2.6)
 """
 
 import argparse
@@ -40,23 +42,31 @@ def doc_code_of(chunk) -> str:
 
 
 def build_search(mode: str):
-    """Devolve uma função pergunta, k -> chunks para o modo escolhido."""
+    """Devolve uma função (pergunta, n_results, departments) -> chunks para o modo escolhido."""
     store = ChromaManager()
     if mode == "dense":
         return store.query_similarity
     if mode == "hybrid":
         return HybridRetriever(store).query_similarity
     bm25 = BM25Index(store.get_all_chunks())
-    return lambda question, n_results: [chunk for chunk, _score in bm25.search(question, n_results)]
+    return lambda question, n_results, departments=None: [
+        chunk for chunk, _score in bm25.search(question, n_results, departments)]
 
 
-def run(k: int, mode: str):
+def expected_departments(q) -> list:
+    """Departamentos dos documentos do gabarito ("RH-002" -> "RH"), como um usuário que sabe a área escolheria."""
+    return sorted({parse_document_name(f"{code} - x").department for code in q["expected_doc_codes"]})
+
+
+def run(k: int, mode: str, filter_department: bool = False):
     questions = load_dataset()
     search = build_search(mode)
 
     details = []
     for q in questions:
-        chunks = search(q["question"], n_results=k)
+        # sem resposta não tem gabarito, então não tem departamento: busca na base toda
+        departments = expected_departments(q) if filter_department and q["expected_doc_codes"] else None
+        chunks = search(q["question"], n_results=k, departments=departments)
         retrieved = [doc_code_of(c) for c in chunks]
         # só BM25 não tem distância cosseno; nos outros modos é a similaridade do 1º chunk
         top_score = round(1 - chunks[0]["distance"], 4) if chunks and chunks[0].get("distance") is not None else None
@@ -66,6 +76,7 @@ def run(k: int, mode: str):
             "category": q["category"],
             "question": q["question"],
             "expected": q["expected_doc_codes"],
+            "departments": departments,
             "retrieved": retrieved,
             "rank": rank,
             "top_score": top_score,
@@ -73,7 +84,7 @@ def run(k: int, mode: str):
     return details
 
 
-def build_report(details, k: int, label: str, mode: str):
+def build_report(details, k: int, label: str, mode: str, filter_department: bool = False):
     answerable = [d for d in details if d["expected"]]
     by_category = defaultdict(list)
     for d in answerable:
@@ -85,6 +96,7 @@ def build_report(details, k: int, label: str, mode: str):
     return {
         "label": label,
         "mode": mode,
+        "filter_department": filter_department,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "k": k,
         "overall": summarize_ranks([d["rank"] for d in answerable]),
@@ -130,11 +142,14 @@ def main():
     parser.add_argument("--k", type=int, default=10, help="quantos chunks recuperar por pergunta (padrão 10)")
     parser.add_argument("--mode", choices=MODES, default="hybrid", help="tipo de busca (padrão: hybrid)")
     parser.add_argument("--label", help="nome do experimento, usado no relatório (padrão: depende do modo)")
+    parser.add_argument("--filter-department", action="store_true",
+                        help="restringe cada pergunta ao(s) departamento(s) do gabarito (Fase 2.6)")
     parser.add_argument("--save", action="store_true", help=f"salva o relatório JSON em {REPORTS_DIR.name}/<label>.json")
     args = parser.parse_args()
 
-    label = args.label or DEFAULT_LABELS[args.mode]
-    report = build_report(run(args.k, args.mode), args.k, label, args.mode)
+    label = args.label or DEFAULT_LABELS[args.mode] + ("_dept" if args.filter_department else "")
+    report = build_report(run(args.k, args.mode, args.filter_department), args.k, label, args.mode,
+                          args.filter_department)
     print_report(report)
 
     if args.save:

@@ -10,7 +10,7 @@ Usar os prefixos nos dois lados melhora a qualidade da recuperação.
 """
 
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 import chromadb
 import numpy as np
@@ -18,10 +18,21 @@ from chromadb.config import Settings as ChromaSettings
 from sentence_transformers import SentenceTransformer
 
 from app.core.config import settings
+from app.services.pdf_processor import UNKNOWN_DEPARTMENT
 
 PASSAGE_PREFIX = "passage: "
 QUERY_PREFIX = "query: "
 DISTANCE_METRIC = "cosine"
+
+
+def department_filter(departments: Optional[Sequence[str]]) -> Optional[Dict[str, Any]]:
+    """Cláusula `where` do ChromaDB para restringir a busca a departamentos (Fase 2.6). None = sem filtro."""
+    if not departments:
+        return None
+    departments = list(departments)
+    if len(departments) == 1:
+        return {"department": departments[0]}
+    return {"department": {"$in": departments}}
 
 
 class ChromaManager:
@@ -129,18 +140,34 @@ class ChromaManager:
             for i, emb in zip(results["ids"], results["embeddings"])
         }
 
-    def query_similarity(self, query_text: str, n_results: int = 3) -> List[Dict[str, Any]]:
+    def departments(self) -> Dict[str, int]:
+        """Departamentos presentes na coleção e quantos documentos cada um tem."""
+        docs_by_dept: Dict[str, set] = {}
+        for meta in self.collection.get(include=["metadatas"])["metadatas"]:
+            meta = meta or {}
+            docs_by_dept.setdefault(meta.get("department", UNKNOWN_DEPARTMENT), set()).add(meta.get("source"))
+        return {dept: len(docs) for dept, docs in sorted(docs_by_dept.items())}
+
+    def query_similarity(
+        self, query_text: str, n_results: int = 3, departments: Optional[Sequence[str]] = None,
+    ) -> List[Dict[str, Any]]:
         """
         Busca semântica. Devolve uma lista de chunks:
         [{"id", "text", "metadata", "distance"}, ...] do mais para o menos relevante.
+        Com `departments`, só considera chunks desses departamentos.
         """
-        return self.query_by_embedding(self.embed_query(query_text), n_results)
+        return self.query_by_embedding(self.embed_query(query_text), n_results, departments)
 
-    def query_by_embedding(self, query_embedding: List[float], n_results: int = 3) -> List[Dict[str, Any]]:
+    def query_by_embedding(
+        self, query_embedding: List[float], n_results: int = 3, departments: Optional[Sequence[str]] = None,
+    ) -> List[Dict[str, Any]]:
         """Como query_similarity, mas com o embedding da pergunta já calculado."""
+        # O filtro é aplicado dentro da busca do ChromaDB (pré-filtragem), não depois:
+        # assim os n_results vêm todos dos departamentos pedidos.
         results = self.collection.query(
             query_embeddings=[query_embedding],
             n_results=n_results,
+            where=department_filter(departments),
             include=["documents", "metadatas", "distances"],
         )
 

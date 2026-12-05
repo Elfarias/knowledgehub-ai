@@ -24,4 +24,6 @@ class QueryLogModel(Base):
     # False = os documentos não traziam a resposta: lacuna da base documental (Fase 2.4).
     # Nulo nos registros anteriores à coluna.
     answer_found = Column(Boolean, nullable=True, index=True)
+    # Departamentos aos quais a busca foi restrita (Fase 2.6). Nulo = toda a base.
+    departments = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=_utcnow, nullable=False)

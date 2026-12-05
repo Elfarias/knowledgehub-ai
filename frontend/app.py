@@ -48,16 +48,36 @@ with st.sidebar:
         help="Quantidade de trechos (chunks) enviados ao LLM como contexto. 5 teve o melhor resultado na avaliação."
     )
 
+    # Filtro por departamento (Fase 2.6): restringe a busca aos documentos das áreas escolhidas
+    try:
+        dept_resp = requests.get(f"{API_BASE_URL}/api/v1/departments", timeout=3)
+        departments_available = dept_resp.json() if dept_resp.status_code == 200 else []
+    except Exception:
+        departments_available = []
+    dept_labels = {d["code"]: f"{d['code']} — {d['name']} ({d['documents']})" for d in departments_available}
+    selected_departments = st.multiselect(
+        "Departamentos:",
+        options=list(dept_labels),
+        format_func=dept_labels.get,
+        placeholder="Todos os departamentos",
+        help="Restringe a busca aos documentos das áreas escolhidas. Vazio = toda a base.",
+    )
+
 NOT_FOUND_NOTICE = (
     "Esta informação não foi encontrada nos documentos internos. "
     "Procure a área responsável pelo assunto para confirmar."
 )
 
 
-def render_answer(answer, sources, answer_found=True):
+def render_answer(answer, sources, answer_found=True, departments=None):
     """Resposta + aviso quando os documentos não trazem a informação (Fase 2.4) + fontes."""
+    if departments:
+        st.caption(f"🗂️ Busca restrita a: {', '.join(departments)}")
     if not answer_found:
-        st.warning(NOT_FOUND_NOTICE, icon="🔎")
+        notice = NOT_FOUND_NOTICE
+        if departments:
+            notice += " A busca foi restrita aos departamentos escolhidos; tente também sem o filtro."
+        st.warning(notice, icon="🔎")
     st.markdown(answer)
     if sources:
         render_sources(sources, answer_found)
@@ -84,7 +104,8 @@ if "messages" not in st.session_state:
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         if message["role"] == "assistant":
-            render_answer(message["content"], message.get("sources", []), message.get("answer_found", True))
+            render_answer(message["content"], message.get("sources", []), message.get("answer_found", True),
+                          message.get("departments"))
         else:
             st.markdown(message["content"])
 
@@ -100,6 +121,8 @@ if prompt := st.chat_input("Faça uma pergunta sobre as políticas corporativas.
         with st.spinner("Buscando no banco vetorial e sintetizando a resposta..."):
             try:
                 payload = {"query": prompt, "top_k": top_k}
+                if selected_departments:
+                    payload["departments"] = selected_departments
                 response = requests.post(f"{API_BASE_URL}/api/v1/query", json=payload, timeout=90)
                 
                 if response.status_code == 200:
@@ -107,8 +130,9 @@ if prompt := st.chat_input("Faça uma pergunta sobre as políticas corporativas.
                     answer = data.get("answer", "Sem resposta do servidor.")
                     sources = data.get("sources", [])
                     answer_found = data.get("answer_found", True)
+                    departments = data.get("departments")
 
-                    render_answer(answer, sources, answer_found)
+                    render_answer(answer, sources, answer_found, departments)
 
                     # Salva a resposta no histórico da sessão
                     st.session_state.messages.append({
@@ -116,6 +140,7 @@ if prompt := st.chat_input("Faça uma pergunta sobre as políticas corporativas.
                         "content": answer,
                         "sources": sources,
                         "answer_found": answer_found,
+                        "departments": departments,
                     })
                 else:
                     st.error(f"Não foi possível processar a resposta da API (Código {response.status_code}).")

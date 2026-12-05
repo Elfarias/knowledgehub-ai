@@ -62,12 +62,15 @@ class HybridRetriever:
         self._bm25 = BM25Index(self.store.get_all_chunks())
         logger.info("Índice BM25 montado com %d chunks.", len(self._bm25))
 
-    def query_similarity(self, query_text: str, n_results: int = 3) -> List[Dict[str, Any]]:
+    def query_similarity(
+        self, query_text: str, n_results: int = 3, departments: Optional[Sequence[str]] = None,
+    ) -> List[Dict[str, Any]]:
         pool = max(self.candidates, n_results)
         query_embedding = self.store.embed_query(query_text)
 
-        dense = self.store.query_by_embedding(query_embedding, pool)
-        sparse = self.bm25.search(query_text, pool)
+        # o filtro por departamento vale para as duas buscas, antes da fusão
+        dense = self.store.query_by_embedding(query_embedding, pool, departments)
+        sparse = self.bm25.search(query_text, pool, departments)
 
         dense_rank = {c["id"]: pos for pos, c in enumerate(dense, start=1)}
         sparse_rank = {c["id"]: pos for pos, (c, _score) in enumerate(sparse, start=1)}

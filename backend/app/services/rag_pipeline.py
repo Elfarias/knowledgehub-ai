@@ -22,7 +22,7 @@ contexto responde à pergunta é o LLM, que lê o texto; o score só mede semelh
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Sequence
 
 from app.services.llm_service import split_no_answer
 
@@ -65,9 +65,15 @@ class RAGPipeline:
     def _generate(self, query: str, chunks: List[Dict[str, Any]]):
         return split_no_answer(self.llm.generate_answer(query, chunks))
 
-    def expand_context(self, query: str, first_chunks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Mais trechos da busca + vizinhos dos mais relevantes, sem repetição, cada vizinho logo após o seu trecho."""
-        retrieved = self.retriever.query_similarity(query, max(RETRY_TOP_K, len(first_chunks)))
+    def expand_context(
+        self, query: str, first_chunks: List[Dict[str, Any]], departments: Optional[Sequence[str]] = None,
+    ) -> List[Dict[str, Any]]:
+        """
+        Mais trechos da busca + vizinhos dos mais relevantes, sem repetição, cada vizinho logo após o seu trecho.
+        Os vizinhos são da mesma página, então respeitam o filtro de departamento automaticamente.
+        """
+        retrieved = self.retriever.query_similarity(
+            query, max(RETRY_TOP_K, len(first_chunks)), departments=departments)
 
         wanted = []
         for c in first_chunks[:NEIGHBORS_OF_TOP]:
@@ -90,8 +96,9 @@ class RAGPipeline:
                         add(neighbors[nid])
         return expanded
 
-    def answer(self, query: str, top_k: int = 5) -> RAGResult:
-        chunks = self.retriever.query_similarity(query, top_k)
+    def answer(self, query: str, top_k: int = 5, departments: Optional[Sequence[str]] = None) -> RAGResult:
+        """`departments` restringe a busca a esses departamentos (Fase 2.6); None = toda a base."""
+        chunks = self.retriever.query_similarity(query, top_k, departments=departments)
         if not chunks:
             return RAGResult(NO_CONTEXT_ANSWER, [], answer_found=False)
 
@@ -99,7 +106,7 @@ class RAGPipeline:
         if found or not self.corrective:
             return RAGResult(text, chunks, answer_found=found)
 
-        expanded = self.expand_context(query, chunks)
+        expanded = self.expand_context(query, chunks, departments)
         if not {c["id"] for c in expanded} - {c["id"] for c in chunks}:
             return RAGResult(text, chunks, answer_found=False)  # nada novo para mostrar ao LLM
 
