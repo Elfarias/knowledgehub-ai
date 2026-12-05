@@ -51,6 +51,8 @@ class Settings(BaseSettings):
     # --- Recuperação ---
     # "hybrid" = embeddings + BM25 fundidos por RRF (Fase 2.2); "dense" = só embeddings.
     retrieval_mode: Literal["dense", "hybrid"] = "hybrid"
+    # Sem resposta na 1ª tentativa -> tenta de novo com mais contexto (Fase 2.4).
+    corrective_rag: bool = True
 
     # --- Chunking ---
     chunk_size: int = 500

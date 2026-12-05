@@ -20,14 +20,12 @@ from app.core.database import get_db
 from app.modules.chat.service import create_query_log
 from app.services.hybrid_retrieval import HybridRetriever
 from app.services.llm_service import LLMService
+from app.services.rag_pipeline import RAGPipeline
 from app.vectorstore.chroma_manager import ChromaManager
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("KnowledgeHubAPI")
 
-NO_CONTEXT_ANSWER = (
-    "Não possuo informações relevantes nos documentos internos para responder a esta solicitação."
-)
 EXCERPT_MAX_CHARS = 300
 
 
@@ -57,7 +55,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="KnowledgeHub AI API",
     description="API corporativa de RAG com citação de fontes e auditoria em PostgreSQL.",
-    version="1.3.0",
+    version="1.4.0",
     lifespan=lifespan,
 )
 
@@ -101,6 +99,10 @@ class QueryResponse(BaseModel):
     query: str
     answer: str
     sources: List[Source]
+    # False = os documentos não trazem a resposta; as fontes são só "relacionadas" (Fase 2.4)
+    answer_found: bool = True
+    # True = a primeira tentativa não achou a resposta e houve uma segunda, com mais contexto
+    context_expanded: bool = False
 
 
 def build_sources(chunks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -170,19 +172,17 @@ async def query_knowledge_base(
     request: Request,
     db: AsyncSession = Depends(get_db),
 ):
-    retriever = request.app.state.retriever  # HybridRetriever ou ChromaManager (RETRIEVAL_MODE)
-    llm: LLMService = request.app.state.llm
+    pipeline = RAGPipeline(
+        retriever=request.app.state.retriever,  # HybridRetriever ou ChromaManager (RETRIEVAL_MODE)
+        store=request.app.state.vector_store,
+        llm=request.app.state.llm,
+        corrective=settings.corrective_rag,
+    )
 
     try:
-        # Embedding e chamada ao LLM são síncronos e lentos: rodam numa thread
+        # Busca e chamadas ao LLM são síncronas e lentas: rodam numa thread
         # para não bloquear o event loop (e as outras requisições) do FastAPI.
-        chunks = await run_in_threadpool(retriever.query_similarity, payload.query, payload.top_k)
-
-        if chunks:
-            answer = await run_in_threadpool(llm.generate_answer, payload.query, chunks)
-            sources = build_sources(chunks)
-        else:
-            answer, sources = NO_CONTEXT_ANSWER, []
+        result = await run_in_threadpool(pipeline.answer, payload.query, payload.top_k)
     except Exception:
         logger.exception("Erro ao processar a consulta RAG")
         raise HTTPException(
@@ -190,7 +190,11 @@ async def query_knowledge_base(
             "Erro interno no processamento da consulta RAG. Tente novamente mais tarde.",
         )
 
-    await create_query_log(db=db, user_query=payload.query, llm_response=answer, sources=sources)
+    sources = build_sources(result.chunks)
+    await create_query_log(db=db, user_query=payload.query, llm_response=result.answer,
+                           sources=sources, answer_found=result.answer_found)
 
-    logger.info("Consulta respondida com %d fontes.", len(sources))
-    return QueryResponse(query=payload.query, answer=answer, sources=sources)
+    logger.info("Consulta respondida (answer_found=%s, contexto ampliado=%s, %d fontes).",
+                result.answer_found, result.context_expanded, len(sources))
+    return QueryResponse(query=payload.query, answer=result.answer, sources=sources,
+                         answer_found=result.answer_found, context_expanded=result.context_expanded)

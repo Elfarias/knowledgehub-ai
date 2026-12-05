@@ -48,9 +48,26 @@ with st.sidebar:
         help="Quantidade de trechos (chunks) enviados ao LLM como contexto. 5 teve o melhor resultado na avaliação."
     )
 
-def render_sources(sources):
+NOT_FOUND_NOTICE = (
+    "Esta informação não foi encontrada nos documentos internos. "
+    "Procure a área responsável pelo assunto para confirmar."
+)
+
+
+def render_answer(answer, sources, answer_found=True):
+    """Resposta + aviso quando os documentos não trazem a informação (Fase 2.4) + fontes."""
+    if not answer_found:
+        st.warning(NOT_FOUND_NOTICE, icon="🔎")
+    st.markdown(answer)
+    if sources:
+        render_sources(sources, answer_found)
+
+
+def render_sources(sources, answer_found=True):
     """Exibe as fontes com documento, página, relevância e o trecho de evidência."""
-    with st.expander(f"📚 Fontes Consultadas ({len(sources)})"):
+    # sem resposta, os trechos não embasaram nada: são só os mais próximos do tema
+    title = "📚 Fontes Consultadas" if answer_found else "📂 Documentos relacionados"
+    with st.expander(f"{title} ({len(sources)})"):
         for idx, src in enumerate(sources, 1):
             score = src.get("score")
             score_txt = f" | Relevância: `{score:.2f}`" if isinstance(score, (int, float)) else ""
@@ -66,9 +83,10 @@ if "messages" not in st.session_state:
 # Exibe o histórico de mensagens
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
-        st.markdown(message["content"])
-        if "sources" in message and message["sources"]:
-            render_sources(message["sources"])
+        if message["role"] == "assistant":
+            render_answer(message["content"], message.get("sources", []), message.get("answer_found", True))
+        else:
+            st.markdown(message["content"])
 
 # --- ENTRADA DA PERGUNTA DO USUÁRIO ---
 if prompt := st.chat_input("Faça uma pergunta sobre as políticas corporativas..."):
@@ -88,17 +106,16 @@ if prompt := st.chat_input("Faça uma pergunta sobre as políticas corporativas.
                     data = response.json()
                     answer = data.get("answer", "Sem resposta do servidor.")
                     sources = data.get("sources", [])
-                    
-                    st.markdown(answer)
-                    
-                    if sources:
-                        render_sources(sources)
-                    
+                    answer_found = data.get("answer_found", True)
+
+                    render_answer(answer, sources, answer_found)
+
                     # Salva a resposta no histórico da sessão
                     st.session_state.messages.append({
                         "role": "assistant",
                         "content": answer,
-                        "sources": sources
+                        "sources": sources,
+                        "answer_found": answer_found,
                     })
                 else:
                     st.error(f"Não foi possível processar a resposta da API (Código {response.status_code}).")

@@ -4,7 +4,7 @@ Modelos relacionais para registro de consultas e auditoria (QueryLog).
 
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Column, DateTime, Integer, Text
+from sqlalchemy import JSON, Boolean, Column, DateTime, Integer, Text
 
 from app.core.database import Base
 
@@ -21,4 +21,7 @@ class QueryLogModel(Base):
     query = Column(Text, nullable=False)
     answer = Column(Text, nullable=False)
     sources = Column(JSON, nullable=True)  # Lista de fontes utilizadas, em JSON
+    # False = os documentos não traziam a resposta: lacuna da base documental (Fase 2.4).
+    # Nulo nos registros anteriores à coluna.
+    answer_found = Column(Boolean, nullable=True, index=True)
     created_at = Column(DateTime, default=_utcnow, nullable=False)
