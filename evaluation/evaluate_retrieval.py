@@ -6,8 +6,10 @@ Não chama o LLM: mede apenas se os chunks certos chegam ao topo da busca.
 mudanças na recuperação (busca híbrida, chunking, reranking...).
 
 Uso (na raiz do projeto, com o ChromaDB já indexado):
-    python -m evaluation.evaluate_retrieval
-    python -m evaluation.evaluate_retrieval --label baseline_dense --save
+    python -m evaluation.evaluate_retrieval                      # busca híbrida (padrão)
+    python -m evaluation.evaluate_retrieval --mode dense         # só embeddings
+    python -m evaluation.evaluate_retrieval --mode sparse        # só BM25
+    python -m evaluation.evaluate_retrieval --mode hybrid --save # grava reports/hybrid_rrf.json
 """
 
 import argparse
@@ -21,11 +23,15 @@ from statistics import mean
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 
+from app.services.bm25_service import BM25Index  # noqa: E402
+from app.services.hybrid_retrieval import HybridRetriever  # noqa: E402
 from app.services.pdf_processor import parse_document_name  # noqa: E402
 from app.vectorstore.chroma_manager import ChromaManager  # noqa: E402
 from evaluation.metrics import first_relevant_rank, load_dataset, summarize_ranks  # noqa: E402
 
 REPORTS_DIR = Path(__file__).resolve().parent / "reports"
+MODES = ("dense", "sparse", "hybrid")
+DEFAULT_LABELS = {"dense": "dense", "sparse": "sparse_bm25", "hybrid": "hybrid_rrf"}
 
 
 def doc_code_of(chunk) -> str:
@@ -33,15 +39,27 @@ def doc_code_of(chunk) -> str:
     return meta.get("doc_code") or parse_document_name(meta.get("source", "")).doc_code
 
 
-def run(k: int):
-    questions = load_dataset()
+def build_search(mode: str):
+    """Devolve uma função pergunta, k -> chunks para o modo escolhido."""
     store = ChromaManager()
+    if mode == "dense":
+        return store.query_similarity
+    if mode == "hybrid":
+        return HybridRetriever(store).query_similarity
+    bm25 = BM25Index(store.get_all_chunks())
+    return lambda question, n_results: [chunk for chunk, _score in bm25.search(question, n_results)]
+
+
+def run(k: int, mode: str):
+    questions = load_dataset()
+    search = build_search(mode)
 
     details = []
     for q in questions:
-        chunks = store.query_similarity(q["question"], n_results=k)
+        chunks = search(q["question"], n_results=k)
         retrieved = [doc_code_of(c) for c in chunks]
-        top_score = round(1 - chunks[0]["distance"], 4) if chunks else None
+        # só BM25 não tem distância cosseno; nos outros modos é a similaridade do 1º chunk
+        top_score = round(1 - chunks[0]["distance"], 4) if chunks and chunks[0].get("distance") is not None else None
         rank = first_relevant_rank(retrieved, q["expected_doc_codes"]) if q["expected_doc_codes"] else None
         details.append({
             "id": q["id"],
@@ -55,17 +73,18 @@ def run(k: int):
     return details
 
 
-def build_report(details, k: int, label: str):
+def build_report(details, k: int, label: str, mode: str):
     answerable = [d for d in details if d["expected"]]
     by_category = defaultdict(list)
     for d in answerable:
         by_category[d["category"]].append(d["rank"])
 
-    unanswerable_scores = [d["top_score"] for d in details if not d["expected"]]
-    answerable_scores = [d["top_score"] for d in answerable]
+    unanswerable_scores = [d["top_score"] for d in details if not d["expected"] and d["top_score"] is not None]
+    answerable_scores = [d["top_score"] for d in answerable if d["top_score"] is not None]
 
     return {
         "label": label,
+        "mode": mode,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "k": k,
         "overall": summarize_ranks([d["rank"] for d in answerable]),
@@ -86,7 +105,8 @@ def print_report(report):
     for d in report["details"]:
         rank = "—" if not d["expected"] else (str(d["rank"]) if d["rank"] else "FORA")
         marker = "  " if not d["expected"] or (d["rank"] and d["rank"] <= 3) else "✗ "
-        print(f"{d['id']:4} {d['category']:12} {rank:>4} {d['top_score']:>6}  "
+        score = "—" if d["top_score"] is None else d["top_score"]
+        print(f"{d['id']:4} {d['category']:12} {rank:>4} {score:>6}  "
               f"{marker}{','.join(d['expected']) or '(sem resposta)'} -> {', '.join(d['retrieved'][:3])}")
 
     def fmt(s):
@@ -103,18 +123,23 @@ def print_report(report):
 
 
 def main():
+    # o console do Windows usa cp1252 por padrão e não imprime "✗" nem "—"
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--k", type=int, default=10, help="quantos chunks recuperar por pergunta (padrão 10)")
-    parser.add_argument("--label", default="dense", help="nome do experimento, usado no relatório")
+    parser.add_argument("--mode", choices=MODES, default="hybrid", help="tipo de busca (padrão: hybrid)")
+    parser.add_argument("--label", help="nome do experimento, usado no relatório (padrão: depende do modo)")
     parser.add_argument("--save", action="store_true", help=f"salva o relatório JSON em {REPORTS_DIR.name}/<label>.json")
     args = parser.parse_args()
 
-    report = build_report(run(args.k), args.k, args.label)
+    label = args.label or DEFAULT_LABELS[args.mode]
+    report = build_report(run(args.k, args.mode), args.k, label, args.mode)
     print_report(report)
 
     if args.save:
         REPORTS_DIR.mkdir(exist_ok=True)
-        path = REPORTS_DIR / f"{args.label}.json"
+        path = REPORTS_DIR / f"{label}.json"
         path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"\nRelatório salvo em {path.relative_to(ROOT)}")
 

@@ -331,6 +331,28 @@ Gerado com `python -m evaluation.evaluate_retrieval --label baseline_dense --sav
 
 ---
 
+## 📈 Resultados da Fase 2.2 — Busca Híbrida (BM25 + RRF)
+
+Gerado com `python -m evaluation.evaluate_retrieval --mode <dense|sparse|hybrid> --save`, mesmo gold dataset e mesmo índice da linha de base. Relatórios: [`sparse_bm25.json`](../evaluation/reports/sparse_bm25.json) e [`hybrid_rrf.json`](../evaluation/reports/hybrid_rrf.json).
+
+| Busca | Hit@1 | Hit@3 | Hit@5 | MRR | Hit@1 (código) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Densa (linha de base) | 90% | 98% | 98% | 0,940 | 67% |
+| Só BM25 | 80% | 90% | 92% | 0,868 | 67% |
+| **Híbrida (RRF, k=60)** | **95%** | **100%** | **100%** | **0,975** | **100%** |
+
+**Como funciona:** cada busca traz 20 candidatos; o RRF soma `1 / (60 + posição)` de cada chunk nas duas listas e fica com os melhores. Chunks que só o BM25 encontrou recebem a similaridade cosseno calculada à parte, para que a API continue mostrando um score de fonte coerente.
+
+**Leitura dos resultados:**
+
+1. **A híbrida supera as duas buscas isoladas.** O BM25 sozinho é pior que a densa (erra perguntas parafraseadas, como q11, q29 e q33), mas os erros dos dois não coincidem, e a fusão aproveita o melhor de cada um.
+2. **A q20 (NPS) foi de 10º para 1º lugar**, e as perguntas por código chegaram a 100% de Hit@1: exatamente os casos previstos na 2.1.
+3. **Restam duas perguntas em 2º lugar** (q16 e q33), ambas com o documento certo logo atrás de um vizinho de assunto. Nada ficou fora do top-3.
+4. **Não houve ajuste fino de parâmetros** (k=60 e 20 candidatos são os valores-padrão da literatura). Ajustá-los olhando para estas 40 perguntas seria sobreajustar ao gold dataset.
+5. **O fallback continua sem solução por limiar.** Com a híbrida, o score de topo das respondíveis vai de 0,815 a 0,885 e o das sem resposta chega a 0,853: a sobreposição da 2.1 permanece.
+
+---
+
 ## 📊 Matriz Comparativa de Capacidades
 
 | Recurso / Funcionalidade | Fase 1 (MVP Atual) | Fase 2 (Evolução Completa) |
@@ -349,8 +371,8 @@ Gerado com `python -m evaluation.evaluate_retrieval --label baseline_dense --sav
 - [x] **2.1.1** Criar o gold dataset com 25+ pares de pergunta e resposta → [`evaluation/gold_dataset.json`](../evaluation/gold_dataset.json) (45 perguntas).
 - [x] **2.1.2** Injetar `department` e `doc_code` (e `doc_title`, `file_type`) nos metadados do ChromaDB.
 - [x] **2.1.3** Script de avaliação da recuperação (Hit@k / MRR) e linha de base registrada (ver *Resultados da Fase 2.1*).
-- [ ] **2.2.1** Instalar `rank-bm25` e criar `backend/app/services/bm25_service.py`.
-- [ ] **2.2.2** Implementar a fusão RRF em `backend/app/services/hybrid_retrieval.py`.
+- [x] **2.2.1** Instalar `rank-bm25` e criar `backend/app/services/bm25_service.py` (tokenização sem acentos e sem stopwords; título do documento entra no índice).
+- [x] **2.2.2** Implementar a fusão RRF em `backend/app/services/hybrid_retrieval.py` e usá-la na API (`RETRIEVAL_MODE=hybrid`, padrão). Resultado: ver *Resultados da Fase 2.2*.
 - [ ] **2.3.1** Desenvolver script de avaliação `scripts/evaluate_rag.py` usando a LLM Gemini.
 - [ ] **2.4.1** Adicionar verificação de `SCORE_THRESHOLD` com resposta segura de fallback.
 - [ ] **2.5.1** Instalar `python-docx`, `python-pptx`, `openpyxl`, `Pillow`.
