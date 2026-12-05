@@ -1,0 +1,20 @@
+ABC INDÚSTRIA E SERVIÇOS LTDA
+QUA-007 — GLOSSÁRIO DA QUALIDADE
+Versão 1.0 · Vigência 2026 · Termos usados nos procedimentos do Sistema de Gestão da Qualidade (SGQ)
+
+5W2H — Ferramenta de plano de ação: o quê, por quê, onde, quando, quem, como e quanto custa. Usada nas ações corretivas (QUA-004).
+FMEA — Análise de Modos de Falha e Efeitos (Failure Mode and Effects Analysis). Identifica falhas potenciais de produto ou processo e prioriza ações preventivas. Na ABC, o FMEA de cada processo é revisado a cada 12 meses ou sempre que houver mudança de processo.
+IPQC — Inspeção em Processo: controle das características críticas ao longo das estações de fabricação (PRD-002).
+IQC — Inspeção de Recebimento: verificação de matérias-primas e componentes antes da entrada no estoque.
+IQF — Índice de Qualidade do Fornecedor, calculado semestralmente (COM-003).
+Kaizen — Evento de melhoria contínua com equipe multifuncional, com duração padrão de 5 dias, focado em um único processo.
+MSA — Análise do Sistema de Medição. Avalia se um instrumento mede de forma confiável. No estudo de R&R, até 10% é aceitável; entre 10% e 30%, aceitação condicional aprovada pela Qualidade; acima de 30%, o sistema de medição é reprovado.
+NPS — Net Promoter Score, indicador de satisfação dos clientes (meta no QUA-001).
+NQA — Nível de Qualidade Aceitável usado nos planos de amostragem (NBR 5426).
+OQC — Inspeção Final: última verificação antes da expedição (PRD-004).
+OTD — On Time Delivery: percentual de pedidos entregues no prazo.
+Poka-Yoke — Dispositivo ou método à prova de erros, que impede ou sinaliza a falha no momento em que ela ocorreria.
+PPAP — Processo de Aprovação de Peça de Produção (Production Part Approval Process). Submissão obrigatória do fornecedor antes do primeiro fornecimento de uma peça nova ou alterada; sem PPAP aprovado, o lote não é aceito no recebimento.
+RNC — Registro de Não Conformidade (QUA-003).
+SAM — Solicitação de Ação de Melhoria, registro que abre uma ação corretiva ou preventiva (QUA-004).
+SGQ — Sistema de Gestão da Qualidade, certificado na norma ISO 9001.

@@ -54,6 +54,11 @@ class Settings(BaseSettings):
     # Sem resposta na 1ª tentativa -> tenta de novo com mais contexto (Fase 2.4).
     corrective_rag: bool = True
 
+    # --- Leitura de imagens e PDFs escaneados (Fase 2.5) ---
+    vision_enabled: bool = True
+    vision_model: str = ""  # vazio = mesmo modelo do LLM_MODEL (precisa aceitar imagens)
+    vision_cache_path: Path = BACKEND_DIR / "data" / "vision_cache.json"
+
     # --- Chunking ---
     chunk_size: int = 500
     chunk_overlap: int = 50

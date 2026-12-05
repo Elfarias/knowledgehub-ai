@@ -3,6 +3,7 @@
 import pytest
 
 from app.core.config import settings
+from app.services.parsers import SUPPORTED_EXTENSIONS
 from app.services.pdf_processor import parse_document_name
 from evaluation.metrics import first_relevant_rank, load_dataset, summarize_ranks
 
@@ -17,7 +18,8 @@ def test_gold_dataset_e_valido():
 
 def test_documentos_esperados_existem_no_repositorio():
     """Evita gabaritos apontando para documentos renomeados ou removidos."""
-    existing = {parse_document_name(p.name).doc_code for p in settings.docs_dir.glob("*.pdf")}
+    existing = {parse_document_name(p.name).doc_code for p in settings.docs_dir.iterdir()
+                if p.suffix.lower() in SUPPORTED_EXTENSIONS}
     for q in load_dataset():
         missing = set(q["expected_doc_codes"]) - existing
         assert not missing, f"{q['id']}: documentos inexistentes {missing}"
@@ -67,3 +69,10 @@ def test_summarize_ranks():
 
 def test_summarize_ranks_vazio():
     assert summarize_ranks([])["n"] == 0
+
+
+def test_dataset_cobre_os_novos_formatos():
+    """Cada formato da Fase 2.5 tem ao menos uma pergunta cuja resposta só existe nele."""
+    by_code = {parse_document_name(p.name).doc_code: p.suffix.lower() for p in settings.docs_dir.iterdir()}
+    formats = {by_code[c] for q in load_dataset() if q["category"] == "multiformato" for c in q["expected_doc_codes"]}
+    assert formats >= {".xlsx", ".pptx", ".docx", ".txt", ".png", ".pdf"}

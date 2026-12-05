@@ -1,286 +1,371 @@
 {
-  "description": "Gold dataset do KnowledgeHub AI: perguntas com gabarito conferido nos PDFs de backend/data/docs. Categorias: factual (resposta em um documento), codigo (a pergunta cita o código do documento), multi_doc (a resposta está em mais de um documento) e sem_resposta (os documentos não respondem; o sistema deve dizer que não sabe).",
-  "version": 1,
+  "description": "Gold dataset do KnowledgeHub AI: perguntas com gabarito conferido nos PDFs de backend/data/docs. Categorias: factual (resposta em um documento), codigo (a pergunta cita o código do documento), multi_doc (a resposta está em mais de um documento) e sem_resposta (os documentos não respondem; o sistema deve dizer que não sabe). Categoria multiformato (Fase 2.5): respostas que só existem em Excel, PowerPoint, Word, texto, imagem ou PDF escaneado.",
+  "version": "1.1",
   "questions": [
     {
       "id": "q01",
       "category": "factual",
       "question": "Com quantos dias de antecedência devo abrir uma requisição de compra de rotina?",
       "expected_answer": "As requisições de compra de rotina devem ser abertas com antecedência mínima de 15 dias úteis da data de necessidade.",
-      "expected_doc_codes": ["COM-001"]
+      "expected_doc_codes": [
+        "COM-001"
+      ]
     },
     {
       "id": "q02",
       "category": "factual",
       "question": "Quantas cotações preciso fazer para uma compra de R$ 30 mil?",
       "expected_answer": "Compras entre R$ 2.500,01 e R$ 50.000,00 exigem 3 cotações, com matriz comparativa de menor preço e prazo de entrega adequado.",
-      "expected_doc_codes": ["COM-001"]
+      "expected_doc_codes": [
+        "COM-001"
+      ]
     },
     {
       "id": "q03",
       "category": "factual",
       "question": "O que acontece com um fornecedor que tira nota de desempenho abaixo de 75%?",
       "expected_answer": "Com IQF abaixo de 75% o fornecedor é Classe C (crítico) e deve apresentar um Plano de Ação Corretiva em até 10 dias úteis; se não apresentar ou reincidir em duas avaliações consecutivas, é suspenso para novas Ordens de Compra.",
-      "expected_doc_codes": ["COM-003", "COM-002"]
+      "expected_doc_codes": [
+        "COM-003",
+        "COM-002"
+      ]
     },
     {
       "id": "q04",
       "category": "factual",
       "question": "Quais documentos fiscais e jurídicos um fornecedor precisa apresentar para ser homologado?",
       "expected_answer": "Contrato Social, Cartão CNPJ, CNDs Federal, Estadual e Municipal e certidão negativa do FGTS.",
-      "expected_doc_codes": ["COM-002"]
+      "expected_doc_codes": [
+        "COM-002"
+      ]
     },
     {
       "id": "q05",
       "category": "factual",
       "question": "Até que valor posso comprar só com ordem de compra, sem precisar de contrato formal?",
       "expected_answer": "Compras pontuais (spot) de até R$ 15.000,00 sem risco operacional podem ser feitas com Ordem de Compra e termo de condições padrão.",
-      "expected_doc_codes": ["COM-004"]
+      "expected_doc_codes": [
+        "COM-004"
+      ]
     },
     {
       "id": "q06",
       "category": "factual",
       "question": "Qual o prazo para enviar o relatório de despesas depois de uma viagem?",
       "expected_answer": "O Relatório de Despesas de Viagem (RDV) deve ser enviado em até 5 dias úteis após o encerramento da viagem; o reembolso é creditado em até 10 dias úteis após a aprovação.",
-      "expected_doc_codes": ["FIN-001", "FIN-004"]
+      "expected_doc_codes": [
+        "FIN-001",
+        "FIN-004"
+      ]
     },
     {
       "id": "q07",
       "category": "factual",
       "question": "A empresa reembolsa bebida alcoólica consumida em viagem a trabalho?",
       "expected_answer": "Não. Bebidas alcoólicas estão entre as despesas não reembolsáveis.",
-      "expected_doc_codes": ["FIN-001"]
+      "expected_doc_codes": [
+        "FIN-001"
+      ]
     },
     {
       "id": "q08",
       "category": "factual",
       "question": "Quem precisa aprovar uma despesa de R$ 60.000?",
       "expected_answer": "Valores de R$ 25.000,01 a R$ 100.000,00 são Nível 3 (Executivo) e exigem aprovação do Diretor da Área e do Diretor Financeiro (CFO).",
-      "expected_doc_codes": ["FIN-002"]
+      "expected_doc_codes": [
+        "FIN-002"
+      ]
     },
     {
       "id": "q09",
       "category": "factual",
       "question": "O que é exigido quando o gasto de um centro de custo fica 12% acima do orçado?",
       "expected_answer": "Acima de +10% é Desvio Crítico: é obrigatório apresentar um Plano de Ação (5W2H) para compensação nos meses seguintes.",
-      "expected_doc_codes": ["FIN-003"]
+      "expected_doc_codes": [
+        "FIN-003"
+      ]
     },
     {
       "id": "q10",
       "category": "factual",
       "question": "Até que dia do mês preciso prestar contas do cartão corporativo?",
       "expected_answer": "Até o dia 20 de cada mês, com a fatura e os comprovantes anexados.",
-      "expected_doc_codes": ["FIN-004"]
+      "expected_doc_codes": [
+        "FIN-004"
+      ]
     },
     {
       "id": "q11",
       "category": "factual",
       "question": "Quantas pessoas precisam assinar um contrato de mais de 50 mil reais?",
       "expected_answer": "Contratos com obrigações acima de R$ 50.000,00 exigem assinatura de 2 Diretores, ou de 1 Diretor em conjunto com 1 Procurador constituído.",
-      "expected_doc_codes": ["JUR-001"]
+      "expected_doc_codes": [
+        "JUR-001"
+      ]
     },
     {
       "id": "q12",
       "category": "factual",
       "question": "Por quanto tempo os contratos ficam guardados depois que terminam?",
       "expected_answer": "No mínimo 5 anos após o encerramento do vínculo, no módulo de Contratos do ERP.",
-      "expected_doc_codes": ["JUR-001"]
+      "expected_doc_codes": [
+        "JUR-001"
+      ]
     },
     {
       "id": "q13",
       "category": "factual",
       "question": "Em quanto tempo o DPO deve ser avisado de um vazamento de dados pessoais?",
       "expected_answer": "O Comitê de Proteção de Dados e o DPO devem ser acionados em até 2 horas após a identificação do incidente.",
-      "expected_doc_codes": ["JUR-002"]
+      "expected_doc_codes": [
+        "JUR-002"
+      ]
     },
     {
       "id": "q14",
       "category": "factual",
       "question": "Qual é o e-mail do encarregado de proteção de dados?",
       "expected_answer": "dpo@abcindustria.com.br",
-      "expected_doc_codes": ["JUR-002"]
+      "expected_doc_codes": [
+        "JUR-002"
+      ]
     },
     {
       "id": "q15",
       "category": "factual",
       "question": "Qual o torque de aperto dos parafusos da base do chassi na Linha A?",
       "expected_answer": "18,5 Nm (± 0,5 Nm), com parafusadeira pneumática e torquímetro calibrado.",
-      "expected_doc_codes": ["PRD-001", "PRD-002"]
+      "expected_doc_codes": [
+        "PRD-001",
+        "PRD-002"
+      ]
     },
     {
       "id": "q16",
       "category": "factual",
       "question": "Qual pressão é usada no teste de vazamento do bloco hidráulico?",
       "expected_answer": "O teste de estanqueidade é feito a 8,0 bar por 30 segundos, com zero vazamento tolerado.",
-      "expected_doc_codes": ["PRD-001", "PRD-002"]
+      "expected_doc_codes": [
+        "PRD-001",
+        "PRD-002"
+      ]
     },
     {
       "id": "q17",
       "category": "factual",
       "question": "Qual é a meta de tempo para o setup interno na troca de ferramental?",
       "expected_answer": "O tempo-alvo da célula para o setup interno é inferior a 27 minutos.",
-      "expected_doc_codes": ["PRD-003"]
+      "expected_doc_codes": [
+        "PRD-003"
+      ]
     },
     {
       "id": "q18",
       "category": "factual",
       "question": "Qual o nível máximo de ruído aceito no teste final do produto?",
       "expected_answer": "Nível de ruído inferior a 72 dB(A), medido com decibelímetro na inspeção final (OQC).",
-      "expected_doc_codes": ["PRD-002"]
+      "expected_doc_codes": [
+        "PRD-002"
+      ]
     },
     {
       "id": "q19",
       "category": "factual",
       "question": "O que fazer quando um lote é reprovado na inspeção final?",
       "expected_answer": "Aplicar a etiqueta vermelha \"LOTE RETIDO — QUALIDADE\", bloquear o lote no ERP e devolvê-lo para reinspeção 100%; é proibido emitir nota fiscal ou carregar o produto sem a aprovação OQC.",
-      "expected_doc_codes": ["PRD-004"]
+      "expected_doc_codes": [
+        "PRD-004"
+      ]
     },
     {
       "id": "q20",
       "category": "factual",
       "question": "Qual é a meta de satisfação de clientes (NPS) da política da qualidade?",
       "expected_answer": "Índice de Satisfação (NPS) maior ou igual a 85%.",
-      "expected_doc_codes": ["QUA-001"]
+      "expected_doc_codes": [
+        "QUA-001"
+      ]
     },
     {
       "id": "q21",
       "category": "factual",
       "question": "De quanto em quanto tempo os documentos do sistema de qualidade precisam ser revisados?",
       "expected_answer": "Todo documento deve passar por análise crítica ao menos a cada 24 meses.",
-      "expected_doc_codes": ["QUA-002"]
+      "expected_doc_codes": [
+        "QUA-002"
+      ]
     },
     {
       "id": "q22",
       "category": "factual",
       "question": "Em quanto tempo uma não conformidade deve ser registrada no sistema?",
       "expected_answer": "A RNC deve ser aberta no módulo SGQ do ERP em no máximo 24 horas após a constatação.",
-      "expected_doc_codes": ["QUA-003"]
+      "expected_doc_codes": [
+        "QUA-003"
+      ]
     },
     {
       "id": "q23",
       "category": "factual",
       "question": "Quando devo usar a metodologia 8D?",
       "expected_answer": "Em reclamações graves de clientes, refugos críticos ou paradas de linha, conduzida pelo Comitê Multidisciplinar da Qualidade.",
-      "expected_doc_codes": ["QUA-003"]
+      "expected_doc_codes": [
+        "QUA-003"
+      ]
     },
     {
       "id": "q24",
       "category": "factual",
       "question": "Um auditor interno pode auditar o próprio setor?",
       "expected_answer": "Não. É vedado ao auditor avaliar o próprio setor (princípio da imparcialidade).",
-      "expected_doc_codes": ["QUA-005"]
+      "expected_doc_codes": [
+        "QUA-005"
+      ]
     },
     {
       "id": "q25",
       "category": "factual",
       "question": "O que acontece se um indicador fica abaixo da meta dois meses seguidos?",
       "expected_answer": "A reincidência por 2 meses consecutivos obriga a abertura formal de uma Solicitação de Ação de Melhoria (SAM), conforme o QUA-004.",
-      "expected_doc_codes": ["QUA-006"]
+      "expected_doc_codes": [
+        "QUA-006"
+      ]
     },
     {
       "id": "q26",
       "category": "factual",
       "question": "Qual é o horário de trabalho na sexta-feira?",
       "expected_answer": "Das 08:00 às 17:00, com 1 hora de intervalo.",
-      "expected_doc_codes": ["RH-001"]
+      "expected_doc_codes": [
+        "RH-001"
+      ]
     },
     {
       "id": "q27",
       "category": "factual",
       "question": "Em quantas partes posso dividir minhas férias?",
       "expected_answer": "Em até 3 períodos, alinhados com o gestor: um deles com pelo menos 14 dias e os demais com pelo menos 5 dias cada.",
-      "expected_doc_codes": ["RH-001"]
+      "expected_doc_codes": [
+        "RH-001"
+      ]
     },
     {
       "id": "q28",
       "category": "factual",
       "question": "Quem pode trabalhar em home office?",
       "expected_answer": "Funções administrativas, financeiras, de planejamento, tecnologia e engenharia de projetos, com período de experiência (90 dias) concluído e infraestrutura adequada. Atividades de fábrica, manutenção, logística presencial e recepção não são elegíveis.",
-      "expected_doc_codes": ["RH-002"]
+      "expected_doc_codes": [
+        "RH-002"
+      ]
     },
     {
       "id": "q29",
       "category": "factual",
       "question": "Qual a velocidade mínima de internet exigida para trabalhar em casa?",
       "expected_answer": "Conexão banda larga estável e segura de no mínimo 50 Mbps.",
-      "expected_doc_codes": ["RH-002"]
+      "expected_doc_codes": [
+        "RH-002"
+      ]
     },
     {
       "id": "q30",
       "category": "factual",
       "question": "Quem tem direito ao auxílio educação?",
       "expected_answer": "Colaboradores com mais de 1 ano de empresa cursando graduação, pós-graduação, MBA ou idiomas alinhados à função, mediante inscrição semestral por edital e aprovação do comitê de Gestão de Pessoas.",
-      "expected_doc_codes": ["RH-003"]
+      "expected_doc_codes": [
+        "RH-003"
+      ]
     },
     {
       "id": "q31",
       "category": "factual",
       "question": "Qual o prazo para a empresa pagar as verbas rescisórias?",
       "expected_answer": "Até 10 dias corridos após o término do contrato.",
-      "expected_doc_codes": ["RH-005"]
+      "expected_doc_codes": [
+        "RH-005"
+      ]
     },
     {
       "id": "q32",
       "category": "factual",
       "question": "Quantos caracteres a senha precisa ter no mínimo?",
       "expected_answer": "No mínimo 12 caracteres, combinando maiúsculas, minúsculas, números e caracteres especiais.",
-      "expected_doc_codes": ["TI-001"]
+      "expected_doc_codes": [
+        "TI-001"
+      ]
     },
     {
       "id": "q33",
       "category": "factual",
       "question": "Depois de quantos dias sem login uma conta de usuário é desativada?",
       "expected_answer": "Usuários sem autenticação por mais de 30 dias são desativados automaticamente.",
-      "expected_doc_codes": ["TI-002"]
+      "expected_doc_codes": [
+        "TI-002"
+      ]
     },
     {
       "id": "q34",
       "category": "factual",
       "question": "Por quanto tempo ficam guardados os backups do ERP financeiro?",
       "expected_answer": "5 anos (retenção fiscal), com backup completo diário e logs de transação a cada 1 hora.",
-      "expected_doc_codes": ["TI-003"]
+      "expected_doc_codes": [
+        "TI-003"
+      ]
     },
     {
       "id": "q35",
       "category": "factual",
       "question": "Posso salvar arquivos da empresa no meu Google Drive pessoal?",
       "expected_answer": "Não. O upload de dados corporativos em contas pessoais é proibido; os arquivos devem ficar nos repositórios homologados (OneDrive / SharePoint).",
-      "expected_doc_codes": ["TI-004"]
+      "expected_doc_codes": [
+        "TI-004"
+      ]
     },
     {
       "id": "q36",
       "category": "factual",
       "question": "Em quanto tempo um incidente crítico de TI precisa ser resolvido?",
       "expected_answer": "Incidentes Críticos (P1) têm tempo de resposta de até 15 minutos e SLA de resolução de até 2 horas, com abertura de War Room.",
-      "expected_doc_codes": ["TI-005"]
+      "expected_doc_codes": [
+        "TI-005"
+      ]
     },
     {
       "id": "q37",
       "category": "codigo",
       "question": "O que diz o procedimento QUA-004?",
       "expected_answer": "O QUA-004 trata de ações corretivas e preventivas: registro da Solicitação de Ação de Melhoria (SAM) em até 48 horas, análise de causa raiz em 5 dias úteis, plano 5W2H e verificação de eficácia entre 30 e 90 dias após a execução.",
-      "expected_doc_codes": ["QUA-004"]
+      "expected_doc_codes": [
+        "QUA-004"
+      ]
     },
     {
       "id": "q38",
       "category": "codigo",
       "question": "Qual é o objetivo do TI-002?",
       "expected_answer": "Padronizar e controlar as concessões, alterações, revisões e revogações de permissões de acesso aos sistemas e redes corporativas.",
-      "expected_doc_codes": ["TI-002"]
+      "expected_doc_codes": [
+        "TI-002"
+      ]
     },
     {
       "id": "q39",
       "category": "codigo",
       "question": "O que a FIN-002 define para compras emergenciais?",
       "expected_answer": "Compras emergenciais (paradas não programadas ou riscos graves de segurança) podem ser autorizadas verbalmente ou por e-mail pelo Gerente da Área, com regularização da Ordem de Compra no ERP em até 24 horas úteis.",
-      "expected_doc_codes": ["FIN-002"]
+      "expected_doc_codes": [
+        "FIN-002"
+      ]
     },
     {
       "id": "q40",
       "category": "multi_doc",
       "question": "Quando um colaborador é desligado, em quanto tempo os acessos dele aos sistemas são removidos?",
       "expected_answer": "Pelo RH-005, a TI bloqueia as contas (e-mail, ERP, redes e VPN) no horário de encerramento das atividades; pelo TI-002, o desprovisionamento deve ocorrer em até 2 horas úteis após o aviso formal do RH.",
-      "expected_doc_codes": ["RH-005", "TI-002"]
+      "expected_doc_codes": [
+        "RH-005",
+        "TI-002"
+      ]
     },
     {
       "id": "q41",
@@ -316,6 +401,96 @@
       "question": "Qual é a cotação do dólar hoje?",
       "expected_answer": "A pergunta está fora do escopo dos documentos internos.",
       "expected_doc_codes": []
+    },
+    {
+      "id": "m01",
+      "category": "multiformato",
+      "question": "Qual é o valor máximo da diária de hotel em viagem para uma capital?",
+      "expected_answer": "R$ 380 por diária em capitais e regiões metropolitanas, com reserva pela agência corporativa.",
+      "expected_doc_codes": [
+        "FIN-005"
+      ]
+    },
+    {
+      "id": "m02",
+      "category": "multiformato",
+      "question": "Quanto a empresa reembolsa por quilômetro rodado com carro próprio?",
+      "expected_answer": "R$ 1,35 por km rodado.",
+      "expected_doc_codes": [
+        "FIN-005"
+      ]
+    },
+    {
+      "id": "m03",
+      "category": "multiformato",
+      "question": "A que horas começa o tour pela fábrica no primeiro dia de trabalho?",
+      "expected_answer": "Às 10h30, com óculos de proteção e calçado de segurança entregues na portaria.",
+      "expected_doc_codes": [
+        "RH-006"
+      ]
+    },
+    {
+      "id": "m04",
+      "category": "multiformato",
+      "question": "Por quanto tempo o padrinho acompanha o novo colaborador?",
+      "expected_answer": "Durante os primeiros 90 dias (período de experiência), com encontros semanais no primeiro mês e quinzenais depois.",
+      "expected_doc_codes": [
+        "RH-006"
+      ]
+    },
+    {
+      "id": "m05",
+      "category": "multiformato",
+      "question": "Depois de quanto tempo sem uso a VPN desconecta sozinha?",
+      "expected_answer": "Após 30 minutos sem atividade.",
+      "expected_doc_codes": [
+        "TI-006"
+      ]
+    },
+    {
+      "id": "m06",
+      "category": "multiformato",
+      "question": "O que significa o erro E-403 ao conectar na VPN?",
+      "expected_answer": "O usuário não tem perfil de acesso à VPN; o gestor deve abrir chamado no Service Desk solicitando o perfil.",
+      "expected_doc_codes": [
+        "TI-006"
+      ]
+    },
+    {
+      "id": "m07",
+      "category": "multiformato",
+      "question": "O que é PPAP?",
+      "expected_answer": "Processo de Aprovação de Peça de Produção: submissão obrigatória do fornecedor antes do primeiro fornecimento de peça nova ou alterada; sem PPAP aprovado o lote não é aceito.",
+      "expected_doc_codes": [
+        "QUA-007"
+      ]
+    },
+    {
+      "id": "m08",
+      "category": "multiformato",
+      "question": "Em quanto tempo o inspetor deve registrar a liberação do lote no ERP depois da aprovação na inspeção final?",
+      "expected_answer": "Em até 2 horas após a aprovação.",
+      "expected_doc_codes": [
+        "PRD-005"
+      ]
+    },
+    {
+      "id": "m09",
+      "category": "multiformato",
+      "question": "Qual é a tolerância de quantidade aceita no recebimento de materiais?",
+      "expected_answer": "Divergência de até ±2% do pedido; acima disso, recusar a entrega ou consultar o comprador.",
+      "expected_doc_codes": [
+        "COM-005"
+      ]
+    },
+    {
+      "id": "m10",
+      "category": "multiformato",
+      "question": "Qual é o horário de recebimento de materiais no almoxarifado?",
+      "expected_answer": "De segunda a sexta-feira, das 7h às 16h.",
+      "expected_doc_codes": [
+        "COM-005"
+      ]
     }
   ]
 }
