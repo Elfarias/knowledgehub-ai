@@ -46,6 +46,13 @@
 * [x] Correção de compatibilidade revelada pelos testes: `numpy<2` (exigido pelo ChromaDB 0.4.x) e `httpx<0.28` (TestClient do Starlette 0.36).
 * [x] Codespaces automatizado (`.env`, PostgreSQL e migração na criação do ambiente) e guias antigos sinalizados com nota de atualização.
 
+### Sprint 5 — Fase 2.1: Metadados & Gold Dataset
+* Status: **Concluída em 04/12/2026**
+* [x] Metadados `doc_code`, `department`, `doc_title` e `file_type` extraídos do nome do arquivo (padrão do QUA-002) e gravados em cada chunk.
+* [x] Gold dataset com 45 perguntas (`evaluation/gold_dataset.json`): 36 factuais, 3 citando o código do documento, 1 multi-documento e 5 sem resposta, cobrindo os 7 departamentos.
+* [x] Script `evaluation/evaluate_retrieval.py` com Hit@1/3/5 e MRR, por categoria, e distribuição dos scores para calibrar o fallback.
+* [x] Linha de base registrada: Hit@1 90%, Hit@3 98%, MRR 0,940. Detalhes no guia da Fase 2.
+
 ## 3. Matriz de Acompanhamento do `IMPLEMENTATION-PLAN.md`
 
 | Fase | Descrição | Status | Data de Conclusão |

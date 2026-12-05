@@ -1,6 +1,6 @@
 [tool.pytest.ini_options]
-# Os testes importam o pacote `app` que vive em backend/
-pythonpath = ["backend"]
+# `app` vive em backend/; `evaluation` na raiz
+pythonpath = ["backend", "."]
 testpaths = ["tests"]
 addopts = "-ra"
 

@@ -3,7 +3,13 @@
 import pytest
 
 from app.core.config import settings
-from app.services.pdf_processor import clean_text, create_chunks, extract_text_with_metadata
+from app.services.pdf_processor import (
+    DEPARTMENTS,
+    clean_text,
+    create_chunks,
+    extract_text_with_metadata,
+    parse_document_name,
+)
 
 
 def _page(text: str, page: int = 1, name: str = "DOC-001 - Teste.pdf"):
@@ -26,6 +32,10 @@ def test_texto_curto_gera_um_unico_chunk_com_metadados():
         "source": "DOC-001 - Teste.pdf",
         "file_path": "/tmp/DOC-001 - Teste.pdf",
         "page": 3,
+        "doc_code": "DOC-001",
+        "department": "DOC",
+        "doc_title": "Teste",
+        "file_type": "pdf",
         "char_length": 12,
     }
 
@@ -76,3 +86,18 @@ def test_extracao_de_pdf_real_do_repositorio():
 def test_extracao_de_arquivo_inexistente(tmp_path):
     with pytest.raises(FileNotFoundError):
         extract_text_with_metadata(tmp_path / "nao_existe.pdf")
+
+
+@pytest.mark.parametrize("file_name, expected", [
+    ("RH-002 - Política de Home Office.pdf", ("RH-002", "RH", "Política de Home Office")),
+    ("QUA-004 - Ações Corretivas e Preventivas.pdf", ("QUA-004", "QUA", "Ações Corretivas e Preventivas")),
+    ("TI-001 - Política de Senhas.docx", ("TI-001", "TI", "Política de Senhas")),
+    ("relatorio_solto.pdf", ("relatorio_solto", "OUTROS", "relatorio_solto")),
+])
+def test_parse_document_name(file_name, expected):
+    assert tuple(parse_document_name(file_name)) == expected
+
+
+def test_todos_os_documentos_do_repositorio_seguem_o_padrao():
+    for pdf in settings.docs_dir.glob("*.pdf"):
+        assert parse_document_name(pdf.name).department in DEPARTMENTS, pdf.name

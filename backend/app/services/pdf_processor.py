@@ -7,9 +7,42 @@ de tamanho fixo com sobreposição, preservando documento e página de cada trec
 
 import re
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, NamedTuple
 
 import fitz  # PyMuPDF
+
+
+DEPARTMENTS = {
+    "COM": "Compras e Suprimentos",
+    "FIN": "Financeiro",
+    "JUR": "Jurídico",
+    "PRD": "Produção",
+    "QUA": "Qualidade",
+    "RH": "Recursos Humanos",
+    "TI": "Tecnologia da Informação",
+}
+
+# "RH-002 - Política de Home Office.pdf" -> ("RH-002", "RH", "Política de Home Office")
+_DOC_NAME_PATTERN = re.compile(r"^(?P<code>(?P<dept>[A-Z]{2,4})-\d{3})\s*-\s*(?P<title>.+)$")
+
+
+class DocumentInfo(NamedTuple):
+    doc_code: str
+    department: str
+    title: str
+
+
+def parse_document_name(file_name: str) -> DocumentInfo:
+    """
+    Extrai código, departamento e título do nome do arquivo, que segue o padrão
+    de codificação do QUA-002 ("SIGLA-NNN - Título.ext"). Arquivos fora do padrão
+    recebem o departamento "OUTROS" e o próprio nome como código.
+    """
+    stem = Path(file_name).stem
+    match = _DOC_NAME_PATTERN.match(stem)
+    if not match:
+        return DocumentInfo(doc_code=stem, department="OUTROS", title=stem)
+    return DocumentInfo(match["code"], match["dept"], match["title"].strip())
 
 
 def clean_text(text: str) -> str:
@@ -58,6 +91,7 @@ def create_chunks(
     step = chunk_size - overlap
 
     for page_info in extracted_pages:
+        doc = parse_document_name(page_info["file_name"])
         text = page_info["text"]
         start = 0
         index_in_page = 0
@@ -75,6 +109,10 @@ def create_chunks(
                         "source": page_info["file_name"],
                         "file_path": page_info["path"],
                         "page": page_info["page"],
+                        "doc_code": doc.doc_code,
+                        "department": doc.department,
+                        "doc_title": doc.title,
+                        "file_type": Path(page_info["file_name"]).suffix.lstrip(".").lower(),
                         "char_length": len(chunk_text),
                     },
                 })

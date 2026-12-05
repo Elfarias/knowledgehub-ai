@@ -311,6 +311,26 @@ Permitir a leitura nativa de documentos Office (`.docx`, `.pptx`, `.xlsx`) e o f
 
 ---
 
+## 📈 Resultados da Fase 2.1 — Linha de Base da Recuperação
+
+Gerado com `python -m evaluation.evaluate_retrieval --label baseline_dense --save` (busca vetorial pura, e5 + cosseno, chunks de 500 caracteres). Relatório completo: [`evaluation/reports/baseline_dense.json`](../evaluation/reports/baseline_dense.json).
+
+| Recorte | Hit@1 | Hit@3 | Hit@5 | MRR | n |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Geral** | 90% | 98% | 98% | 0,940 | 40 |
+| Factual | 92% | 97% | 97% | 0,947 | 36 |
+| Código do documento | 67% | 100% | 100% | 0,833 | 3 |
+| Multi-documento | 100% | 100% | 100% | 1,000 | 1 |
+
+**Leitura dos resultados:**
+
+1. **A busca densa já é forte** neste corpus pequeno e bem estruturado. A busca híbrida (2.2) precisa superar estes números para se justificar.
+2. **A única falha real é a q20** ("meta de NPS"): o QUA-001 aparece só na 10ª posição. Siglas são um ponto fraco conhecido de embeddings e o caso de uso clássico do BM25.
+3. **Perguntas citando o código** (QUA-004, TI-002, FIN-002) acertam no top-3, mas nem sempre no top-1 (Hit@1 de 67%): outro alvo do BM25.
+4. **Um limiar simples de similaridade não separa perguntas sem resposta.** O score de topo das perguntas respondíveis vai de 0,825 a 0,885 (média 0,856); o das sem resposta, de 0,803 a 0,853 (média 0,830). As faixas se sobrepõem: o e5 comprime todos os scores entre ~0,80 e ~0,89. **Impacto na 2.4:** o `SCORE_THRESHOLD` precisa ser calibrado com estes dados e provavelmente combinado com outra verificação (por exemplo, o próprio LLM avaliando se o contexto responde à pergunta), em vez de um limiar fixo isolado.
+
+---
+
 ## 📊 Matriz Comparativa de Capacidades
 
 | Recurso / Funcionalidade | Fase 1 (MVP Atual) | Fase 2 (Evolução Completa) |
@@ -326,8 +346,9 @@ Permitir a leitura nativa de documentos Office (`.docx`, `.pptx`, `.xlsx`) e o f
 
 ## 🛠️ Checklist de Execução
 
-- [ ] **2.1.1** Criar `tests/gold_dataset.json` com 25+ pares de pergunta e resposta.
-- [ ] **2.1.2** Atualizar `backend/ingest.py` para injetar `department` e `doc_code` no ChromaDB.
+- [x] **2.1.1** Criar o gold dataset com 25+ pares de pergunta e resposta → [`evaluation/gold_dataset.json`](../evaluation/gold_dataset.json) (45 perguntas).
+- [x] **2.1.2** Injetar `department` e `doc_code` (e `doc_title`, `file_type`) nos metadados do ChromaDB.
+- [x] **2.1.3** Script de avaliação da recuperação (Hit@k / MRR) e linha de base registrada (ver *Resultados da Fase 2.1*).
 - [ ] **2.2.1** Instalar `rank-bm25` e criar `backend/app/services/bm25_service.py`.
 - [ ] **2.2.2** Implementar a fusão RRF em `backend/app/services/hybrid_retrieval.py`.
 - [ ] **2.3.1** Desenvolver script de avaliação `scripts/evaluate_rag.py` usando a LLM Gemini.
