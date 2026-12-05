@@ -1,5 +1,8 @@
 ## Fase 4 — Geração RAG com Google Gemini (Sprint 4)
 
+> **Nota de atualização (Fase 1.5):** este guia registra como a etapa foi construída originalmente. No código atual, o `GeminiService` foi substituído pelo `LLMService` ([backend/app/services/llm_service.py](../backend/app/services/llm_service.py)), que usa o cliente `openai` com qualquer provedor compatível (OpenRouter por padrão, Gemini opcional). A chave agora é `LLM_API_KEY` no `.env` — veja o [README](../README.md) e o [.env.example](../.env.example).
+
+
 Nesta fase, integra-se o **Motor de Recuperação (Fase 3)** à **Geração de Linguagem (LLM)**. O objetivo é pegar os chunks e metadados retornados pelo ChromaDB, injetá-los em um prompt estruturado e enviá-los ao Google Gemini para produzir respostas precisas e fundamentadas.
 
 ### Conceitos Fundamentais desta Fase

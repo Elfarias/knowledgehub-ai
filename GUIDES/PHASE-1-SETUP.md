@@ -1,5 +1,8 @@
 # Guia Prático: Fase 1 — Setup e Ambiente de Desenvolvimento
 
+> **Nota de atualização (Fase 1.5):** este guia registra como a etapa foi construída originalmente. No código atual, o `GeminiService` foi substituído pelo `LLMService` ([backend/app/services/llm_service.py](../backend/app/services/llm_service.py)), que usa o cliente `openai` com qualquer provedor compatível (OpenRouter por padrão, Gemini opcional). A chave agora é `LLM_API_KEY` no `.env` — veja o [README](../README.md) e o [.env.example](../.env.example).
+
+
 Este documento detalha o passo a passo executado para configurar a fundação técnica do **KnowledgeHub AI**, um sistema RAG corporativo modular desenvolvido em Python.
 
 ## 1\. Visão Geral da Fase

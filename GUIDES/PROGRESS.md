@@ -4,7 +4,7 @@
 
 * **Status Atual:** MVP consolidado — Fases 1 a 7 + Fase 1.5 (consolidação) concluídas.
 * **Última Atualização:** 04/12/2026.
-* **Próxima Etapa:** Testes automatizados e Fase 2 — RAG Avançado & Avaliação.
+* **Próxima Etapa:** Fase 2 — RAG Avançado & Avaliação.
 
 ## 2. Histórico de Entregas Realizadas
 
@@ -41,7 +41,10 @@
 * [x] Pipeline de ingestão único (`pdf_processor` + `ChromaManager`), IDs de chunk estáveis e reconstrução completa da coleção (30 PDFs → 219 chunks).
 * [x] API com `lifespan`, chamadas bloqueantes fora do event loop (`run_in_threadpool`) e fontes deduplicadas com trecho de evidência e score.
 * [x] Remoção de código morto (router de chat simulado, router RAG quebrado, cópias de arquivo) e da pasta `Docs/` duplicada.
-* [ ] Testes automatizados com pytest e CI no GitHub Actions (próximo passo).
+* [x] Suíte de testes com pytest (30 testes: chunking, configuração, LLMService e endpoints da API com dublês de ChromaDB/LLM/PostgreSQL).
+* [x] CI no GitHub Actions (`ruff check` + `pytest`) a cada push no `master` e em pull requests.
+* [x] Correção de compatibilidade revelada pelos testes: `numpy<2` (exigido pelo ChromaDB 0.4.x) e `httpx<0.28` (TestClient do Starlette 0.36).
+* [x] Codespaces automatizado (`.env`, PostgreSQL e migração na criação do ambiente) e guias antigos sinalizados com nota de atualização.
 
 ## 3. Matriz de Acompanhamento do `IMPLEMENTATION-PLAN.md`
 

@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+# Os testes importam o pacote `app` que vive em backend/
+pythonpath = ["backend"]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py311"
+extend-exclude = ["venv", "alembic/versions"]

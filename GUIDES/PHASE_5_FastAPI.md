@@ -1,5 +1,8 @@
 # Resumo de Execução - Fase 5: Exposição via FastAPI e Produção
 
+> **Nota de atualização (Fase 1.5):** este guia registra como a etapa foi construída originalmente. No código atual, o `GeminiService` foi substituído pelo `LLMService` ([backend/app/services/llm_service.py](../backend/app/services/llm_service.py)), que usa o cliente `openai` com qualquer provedor compatível (OpenRouter por padrão, Gemini opcional). A chave agora é `LLM_API_KEY` no `.env` — veja o [README](../README.md) e o [.env.example](../.env.example).
+
+
 ## Visão Geral da Fase 5
 A **Fase 5** do **KnowledgeHub AI** consistiu na construção e robustecimento da camada de API utilizando o **FastAPI**, transformando o pipeline RAG validado anteriormente em um serviço web profissional, seguro e preparado para ambientes corporativos. O objetivo principal foi expor o motor de inteligência artificial por meio de endpoints padronizados, garantindo monitoramento ativo, segurança contra restrições de origem cruzada (CORS) e governança de dados.
 
