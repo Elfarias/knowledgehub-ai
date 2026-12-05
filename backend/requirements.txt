@@ -8,7 +8,7 @@ pydantic>=2.6,<3
 pydantic-settings>=2.2,<3
 
 # Banco relacional (auditoria) e migrações
-sqlalchemy>=2.0,<3
+sqlalchemy[asyncio]>=2.0,<3  # [asyncio] instala o greenlet, exigido pelo modo assíncrono
 asyncpg>=0.29
 alembic>=1.13
 
