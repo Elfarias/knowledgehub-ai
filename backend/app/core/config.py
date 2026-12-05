@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://openrouter.ai/api/v1"
     llm_model: str = "nvidia/nemotron-3.5-super-vl:free"
     llm_timeout_seconds: float = 60.0
+    # Modelo do juiz na avaliação das respostas (Fase 2.3). Vazio = mesmo modelo do LLM_MODEL.
+    judge_model: str = ""
 
     # --- Banco relacional (auditoria) ---
     database_url: str = "postgresql+asyncpg://postgres:postgrespassword@localhost:5432/knowledgehub"
